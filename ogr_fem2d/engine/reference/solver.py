@@ -2082,6 +2082,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         moving = False
         if coupled is not None:
             coupled.dt = (factor - before) * duration
+            coupled.share = factor - before                     # spec 041, D8
             moving = coupled.dt > 0.0
         du = np.zeros(n_dofs)
         # Iteration 0 is the increment's start: its residual is the load added.
@@ -2308,7 +2309,7 @@ def solve_stage(model: Model, initial_stresses: list[Stress],
         f_int = prepared.internal_forces(converged)
         beam_out = ([], [], [], [], [], [], [], [], [], [])
         if coupled is not None:
-            coupled.dt = 0.0
+            coupled.dt = coupled.share = 0.0
         if beams is not None:
             closing = beams.update(beam_now[0], np.zeros(n_dofs))
             f_int = f_int + closing.forces

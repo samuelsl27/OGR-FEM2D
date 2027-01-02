@@ -663,7 +663,7 @@ def stage_table(ws, edits: Optional[list] = None, stages_values: Optional[list] 
     index} takes one out (indices from 0, in the table as the edits before
     leave it). ``stages_values``: then, one entry per stage of the result,
     with what changes of it: {"name", "time" (s, or null), "consolidation",
-    "dynamic"}. ``time_step``: the step of the dynamic stages (s). The model
+    "dynamic", "initial_excess" (kPa)}. ``time_step``: the step of the dynamic stages (s). The model
     is checked once, at the end."""
     steps = []
     for k, e in enumerate(edits or []):
@@ -671,7 +671,8 @@ def stage_table(ws, edits: Optional[list] = None, stages_values: Optional[list] 
             raise InvalidArgument(say("fem.stage.edit", where=f"edits[{k}]"))
         ((what, index),) = e.items()
         steps.append((what, coerce_value(index, int, f"edits[{k}]")))
-    kinds = {"name": str, "time": float, "consolidation": bool, "dynamic": bool}
+    kinds = {"name": str, "time": float, "consolidation": bool, "dynamic": bool,
+             "initial_excess": float}
     rows = []
     for k, row in enumerate(stages_values or []):
         if not isinstance(row, dict) or set(row) - set(kinds):
@@ -720,7 +721,8 @@ def stage_time(ws, stage: str, time: Optional[float] = None,
 
 @OPERATIONS.operation("stage_consolidation", toolset="model", mutates=True)
 def stage_consolidation(ws, stage: str, consolidation: bool, time: Optional[float] = None,
-                        project_id: Optional[str] = None) -> dict:
+                        project_id: Optional[str] = None,
+                        initial_excess: Optional[float] = None) -> dict:
     """Whether a stage is a consolidation (spec 019, D5): it couples the pore
     water of its porous materials (those with a hydraulic property) and of
     the undrained ones, and lasts from the time of the stage before (0 for
@@ -730,19 +732,22 @@ def stage_consolidation(ws, stage: str, consolidation: bool, time: Optional[floa
     has a condition of the flow of a head or of a seepage face
     (flow_condition_set); elsewhere the boundary is impermeable. The steps of
     the stage (analysis_configure) are its steps of time; theta, the
-    scheme's."""
+    scheme's. ``initial_excess`` (kPa, 0 by default; spec 041, D6) is added to
+    the excess of every coupled element when the stage starts: what it leaves
+    out of balance goes in along the stage, as its loads do."""
     flag = coerce_value(consolidation, bool, "consolidation")
     value = None if time is None else coerce_value(time, float, "time")
+    excess = _opt(initial_excess, float, "initial_excess")
 
     def change(m):
         sid = _stage_id(m, stage)
         if value is not None:
             m = stages.set_stage_time(m, sid, value)
-        return stages.set_stage_consolidation(m, sid, flag)
+        return stages.set_stage_consolidation(m, sid, flag, excess)
     handle, m = edit(ws, project_id, say("fem.step.stage_consolidation"), change)
     k = m.stage_index(_stage_id(m, stage))
     return {"project_id": handle.id, "stage": stage, "consolidation": flag,
-            "time": m.stages[k].time}
+            "time": m.stages[k].time, "initial_excess": m.stages[k].initial_excess}
 
 
 @OPERATIONS.operation("stage_seismic", toolset="model", mutates=True)
@@ -770,11 +775,13 @@ def stage_seismic(ws, stage: str, kh: float = 0.0, kv: float = 0.0,
 @OPERATIONS.operation("tension_crack_set", toolset="model", mutates=True)
 def tension_crack_set(ws, boundary: str, water: str = "dry", percent: float = 100.0,
                       elevation: Optional[float] = None, depth: Optional[float] = None,
-                      project_id: Optional[str] = None) -> dict:
+                      surface: Optional[str] = None, project_id: Optional[str] = None) -> dict:
     """The water of a tension crack (a boundary of type tension_crack; spec
     020, D3): dry, filled (to the ground), percent_filled (percent of the
-    crack's depth), filled_below_elevation (elevation) or filled_to_depth
-    (depth below the ground); its pressure, gamma_w times the depth below the
+    crack's depth), filled_below_elevation (elevation), filled_to_depth
+    (depth below the ground), use_water_table or use_piezometric (up to the
+    water surface ``surface`` of that kind, which has to cover the zone: spec
+    041, D3); its pressure, gamma_w times the depth below the
     level, acts as a pore pressure in the zone above the line, the larger
     with any other."""
     if water not in md.CRACK_WATERS:
@@ -782,7 +789,8 @@ def tension_crack_set(ws, boundary: str, water: str = "dry", percent: float = 10
     crack = md.TensionCrack(boundary, water, coerce_value(percent, float, "percent"),
                             None if elevation is None else coerce_value(elevation, float,
                                                                         "elevation"),
-                            None if depth is None else coerce_value(depth, float, "depth"))
+                            None if depth is None else coerce_value(depth, float, "depth"),
+                            surface)
 
     def change(m):
         return ed.set_tension_crack(m, crack)

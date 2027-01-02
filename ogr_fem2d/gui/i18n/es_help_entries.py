@@ -320,6 +320,8 @@ ES = {
         'Lo que dijo el flujo de la fase: su convergencia, su balance, la cara de rezume y el caudal de cada sección.',
     'Draws the flow lines, the free surface and the seepage face of the stage.':
         'Dibuja las líneas de flujo, la superficie libre y la cara de rezume de la fase.',
+    'The coupling to the pore water of every stage: how long it lasted, its largest excess and its degree of consolidation.':
+        'El acoplamiento con el agua de los poros de cada fase: cuánto duró, su mayor exceso y su grado de consolidación.',
     'What the heat of the stage said: how it was solved, its range, its balance and the heat across each section.':
         'Lo que dijo el calor de la fase: cómo se resolvió, su rango, su balance y el calor a través de cada sección.',
     'Shows the calculation with the means of the random variables.':

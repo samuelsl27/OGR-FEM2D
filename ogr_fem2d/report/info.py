@@ -1041,6 +1041,13 @@ def _consolidation(m: md.Model, u, opened) -> Section | None:
                              say("fem.report.consolidation_result.value",
                                  duration=_n(c["duration"]), theta=_n(c["theta"]),
                                  coupled=c["coupled"], excess=u(top, Q.PRESSURE))))
+                if c["since"] is not None:                # spec 041, D7
+                    since = r.stage_info(c["since"])["id"]
+                    rows.append((say("fem.report.consolidation_degree", stage=label),
+                                 say("fem.report.consolidation_degree.none", since=since)
+                                 if c["degree"] is None else
+                                 say("fem.report.consolidation_degree.value",
+                                     degree=_n(c["degree"]), since=since)))
     return Section("consolidation", say("fem.report.title.consolidation"), tuple(rows))
 
 

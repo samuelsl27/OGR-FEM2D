@@ -180,14 +180,15 @@ class StagesTableDialog(QDialog):
     """The one table of the stages (spec 040, D18), of Analysis > Stages...,
     Groundwater > Stage Times... and Dynamic > Dynamic Stages...: every stage
     in a row, with its name, its time in the unit of the project, whether it
-    is a consolidation and whether it is dynamic; and the step of time of the
+    is a consolidation, whether it is dynamic and the excess a consolidation
+    starts with (spec 041, D6); and the step of time of the
     dynamic ones. Insert Before, Insert After and Delete are done in the
     table; OK applies everything as ONE step to undo (``stage_table``) and a
     refusal leaves it as it was typed; Cancel leaves the model untouched.
 
     ``said(op, **kwargs)`` gives (the result, None) or (None, the refusal)."""
 
-    NAME, TIME, CONSOLIDATION, DYNAMIC = range(4)
+    NAME, TIME, CONSOLIDATION, DYNAMIC, EXCESS = range(5)
 
     def __init__(self, model: Callable[[], md.Model], said: Callable, parent=None,
                  column: int = NAME):
@@ -201,16 +202,18 @@ class StagesTableDialog(QDialog):
             "Settings), from the start: for a transient flow, the heat, a consolidation or a "
             "dynamic stage. The times grow strictly; only the first may be 0. A consolidation or a "
             "dynamic stage lasts from the end of the one before to its own; the static stages go "
-            "before the dynamic ones."))
+            "before the dynamic ones. The initial excess is added to the pore pressure of the "
+            "coupled ground at the start of a consolidation."))
         note.setWordWrap(True)
         lay.addWidget(note)
-        self.table = QTableWidget(0, 4)
+        self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels([tr("Name"), tr("Time (%s)") % units.time_label(m),
-                                              tr("Consolidation"), tr("Dynamic")])
+                                              tr("Consolidation"), tr("Dynamic"),
+                                              units.titled(m, "Initial excess", "pressure")])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setItemDelegateForColumn(self.CONSOLIDATION, WholeCellCheck(self.table))
         self.table.setItemDelegateForColumn(self.DYNAMIC, WholeCellCheck(self.table))
-        numbers_in(self.table, self.TIME)
+        numbers_in(self.table, self.TIME, self.EXCESS)
         lay.addWidget(self.table, 1)
         row = QHBoxLayout()
         for text, slot in ((tr("Insert Before"), lambda: self.insert(0)),
@@ -236,16 +239,17 @@ class StagesTableDialog(QDialog):
         lay.addWidget(buttons)
         #: of each row: the time of its stage, as it is kept, and as it is shown
         self.times: list[tuple[Optional[float], str]] = []
+        self.excesses: list[units.Kept] = []
         self.edits: list[dict] = []
         for k, s in enumerate(m.stages):
-            self._put(k, s.name, s.time, s.consolidation, s.dynamic)
+            self._put(k, s.name, s.time, s.consolidation, s.dynamic, s.initial_excess)
         self.table.itemChanged.connect(self._ticked)
         self._show_step()
         self.table.setCurrentCell(0, column)
         fit(self, QSize(640, 400))
 
     def _put(self, k: int, name: str, time: Optional[float] = None, consolidation: bool = False,
-             dynamic: bool = False) -> None:
+             dynamic: bool = False, excess: float = 0.0) -> None:
         text = units.shown(units.time_to_user(self._model(), time))
         self.times.insert(k, (time, text))
         self.table.insertRow(k)
@@ -257,6 +261,18 @@ class StagesTableDialog(QDialog):
                           & ~Qt.ItemFlag.ItemIsEditable)
             flag.setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
             self.table.setItem(k, col, flag)
+        self.excesses.insert(k, units.Kept(excess, units.measure(self._model(), "pressure")[0]))
+        self.table.setItem(k, self.EXCESS, QTableWidgetItem(self.excesses[k].text))
+        self._excess_on(k)
+
+    def _excess_on(self, k: int) -> None:
+        """The initial excess is only that of a consolidation."""
+        on, item = self._on(k, self.CONSOLIDATION), self.table.item(k, self.EXCESS)
+        want = (item.flags() | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsEditable) if on \
+            else item.flags() & ~(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsEditable)
+        if item.flags() != want:
+            item.setFlags(want)
+            item.setToolTip("" if on else tr("Only in a stage that is a consolidation."))
 
     def _on(self, k: int, col: int) -> bool:
         item = self.table.item(k, col)
@@ -265,6 +281,8 @@ class StagesTableDialog(QDialog):
     def _ticked(self, item: QTableWidgetItem) -> None:
         """A stage made static loses the time it had as a dynamic one; made dynamic
         again, it has it back."""
+        if item.column() == self.CONSOLIDATION and self.table.item(item.row(), self.EXCESS):
+            self._excess_on(item.row())
         if item.column() != self.DYNAMIC:
             return
         time = self.table.item(item.row(), self.TIME)
@@ -302,6 +320,7 @@ class StagesTableDialog(QDialog):
         k = self._row()
         self.edits.append({"delete": k})
         del self.times[k]
+        del self.excesses[k]
         self.table.removeRow(k)
         self.error.setText("")
         self._show_step()
@@ -317,11 +336,15 @@ class StagesTableDialog(QDialog):
                          "time": kept if text == shown else
                          units.time_from_user(m, read_number(text)) if text else None,
                          "consolidation": self._on(k, self.CONSOLIDATION),
-                         "dynamic": self._on(k, self.DYNAMIC)})
+                         "dynamic": self._on(k, self.DYNAMIC),
+                         "initial_excess": self.excesses[k].read(
+                             self.table.item(k, self.EXCESS).text() or "0")
+                         if self._on(k, self.CONSOLIDATION) else 0.0})
         out = {}
         if self.edits:
             out["edits"] = self.edits
-        was = [{key: getattr(s, key) for key in ("name", "time", "consolidation", "dynamic")}
+        was = [{key: getattr(s, key) for key in ("name", "time", "consolidation", "dynamic",
+                                              "initial_excess")}
                for s in m.stages]
         if self.edits or rows != was:
             out["stages_values"] = rows

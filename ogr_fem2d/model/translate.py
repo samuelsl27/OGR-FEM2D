@@ -594,7 +594,8 @@ def to_engine_with_flow(m: md.Model) -> tuple[em.EngineModel, dict]:
         if coupling:
             # an instant drains nothing: no water flows in no time (D8)
             stages[-1] = replace(stages[-1], duration=durations[k],
-                                 drained=drained_nodes(ctx, k) if durations[k] > 0.0 else ())
+                                 drained=drained_nodes(ctx, k) if durations[k] > 0.0 else (),
+                                 initial_excess=float(m.stages[k].initial_excess))
         moving = dynamics.stage_dynamic(ctx, k, active)
         if moving is not None:
             # a dynamic stage (spec 028): its steps are those of time
@@ -1184,6 +1185,8 @@ def flow_values(m: md.Model) -> list[tuple[str, object, str]]:
     if f.transient:
         out += [(say("fem.deciding.flow_initial"),
                  say("fem.deciding.flow_initial.steady") if f.initial == "steady"
+                 else say("fem.deciding.flow_initial.water_table", surface=f.initial_surface)
+                 if f.initial == "water_table"
                  else say("fem.deciding.flow_initial.head", head=f.initial_pressure_head),
                  say("fem.deciding.flow_initial.why") if f.initial == "steady"
                  else say("fem.deciding.solver_user")),
@@ -1206,11 +1209,18 @@ def flow_values(m: md.Model) -> list[tuple[str, object, str]]:
                     else say("fem.deciding.k_psi.why", kr_min=h.kr_min)))
         if f.transient or x.chi != "none":
             vg = h.model == "van_genuchten"
-            out.append((say("fem.deciding.retention", material=name),
-                        [h.wc_sat, h.wc_res, h.vg_alpha if vg else h.wc_alpha,
-                         h.vg_n if vg else h.wc_n], say("fem.deciding.retention.why")))
+            if h.has_retention():
+                out.append((say("fem.deciding.retention", material=name),
+                            [h.wc_sat, h.wc_res, h.vg_alpha if vg else h.wc_alpha,
+                             h.vg_n if vg else h.wc_n], say("fem.deciding.retention.why")))
+            else:                                              # spec 041, D17
+                out.append((say("fem.deciding.retention", material=name),
+                            say("fem.deciding.retention.none"),
+                            say("fem.deciding.retention.none.why")))
         if f.transient:
-            out.append((say("fem.deciding.mv", material=name), h.mv, say("fem.deciding.mv.why")))
+            out.append((say("fem.deciding.mv", material=name), fl.storage_mv(x),
+                        say("fem.deciding.mv.elasticity")
+                        if h.mv_source == md.MV_ELASTICITY else say("fem.deciding.mv.why")))
         if x.pore_pressure == md.PORE_FEM:
             out.append((say("fem.deciding.chi", material=name),
                         say("fem.deciding.chi.none") if x.chi == "none"
@@ -1241,6 +1251,9 @@ def consolidation_values(m: md.Model) -> list[tuple[str, object, str]]:
            (say("fem.deciding.consolidation_drained"),
             say("fem.deciding.consolidation_drained.value"),
             say("fem.deciding.consolidation_drained.why")),
+           *([(say("fem.deciding.initial_excess"), [s.initial_excess for s in m.stages],
+               say("fem.deciding.initial_excess.why"))]
+             if any(s.initial_excess for s in m.stages) else []),
            (say("fem.deciding.consolidation_solver"),
             say("fem.deciding.consolidation_solver.value"),
             say("fem.deciding.consolidation_solver.why"))]
@@ -1701,6 +1714,8 @@ def complement_values(m: md.Model) -> list[tuple[str, object, str]]:
             value = [c.water, c.elevation]
         elif c.water == md.CRACK_DEPTH:
             value = [c.water, c.depth]
+        elif c.surface is not None:                                  # spec 041, D3
+            value = [c.water, c.surface]
         out.append((say("fem.deciding.crack", crack=repr(b.id)), value,
                     say("fem.deciding.crack.why")))
     return out

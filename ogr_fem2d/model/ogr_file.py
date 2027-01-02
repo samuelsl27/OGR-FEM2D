@@ -180,7 +180,12 @@ eight-node quadrilaterals) and to every assignment ``materials_under`` and
 ``excavated_under`` (D29: what the region would have in a stage without what
 was said of that stage alone, keyed by the stage ids, null where nothing was;
 or null); a file of an earlier version is read with the reduced rule and with
-null, and is written back as 35.
+null, and is written back as 35. 36 (spec 041, D13) adds the ``surface`` of the
+water of a tension crack (D3), ``mv_source`` to a hydraulic property (D5),
+``initial_excess`` to a stage (D6), ``end_values`` to a thermal condition (D9:
+by stage id, or null), ``content_source`` to the water that freezes (D10) and
+``initial_surface`` to the flow (D18); a file of an earlier version is read
+with none of them (mv and the water content, given), and is written back as 36.
 
 Writing is deterministic and keeps the file readable and comparable with
 git: objects one key per line, a list of numbers on one line, and a list of
@@ -205,7 +210,7 @@ from ..mesh.mesher import Boundary as MeshBoundary
 from . import model as md
 
 FORMAT = "ogr-fem2d"
-FORMAT_VERSION = 35
+FORMAT_VERSION = 36
 SUFFIX = ".ogrfem2d"
 
 RULES = ("format", "format_version", "key", "type")
@@ -278,7 +283,8 @@ def to_dict(m: md.Model) -> dict:
                       for x in m.materials],
         "stages": [{"id": s.id, "name": s.name, "time": s.time,
                     "consolidation": s.consolidation, "kh": s.kh, "kv": s.kv,
-                    "dynamic": s.dynamic}
+                    "dynamic": s.dynamic,
+                    "initial_excess": s.initial_excess}
                    for s in m.stages],
         "assignments": [{"point": _pt(a.point), "material": a.material,
                          "excavated": _stage_map(m, a.excavated),
@@ -398,7 +404,7 @@ FAMILY_KEYS = ("inclination", "property")
 
 def _families_list(families) -> list:
     return [{k: getattr(f, k) for k in FAMILY_KEYS} for f in families]
-CRACK_KEYS = ("boundary", "water", "percent", "elevation", "depth")
+CRACK_KEYS = ("boundary", "water", "percent", "elevation", "depth", "surface")
 
 #: the numbers of a component of a liner's section (spec 013), as the file
 #: names them
@@ -472,17 +478,18 @@ def material_water_dict(m: md.Model, x: md.Material) -> dict:
 #: settings (D9), as the file names them
 HYDRAULIC_KEYS = ("ks", "k2_k1", "angle", "model", "kr_min", "bc_lambda", "bc_psi_b", "fx_a",
                   "fx_b", "fx_c", "gardner_a", "gardner_n", "vg_alpha", "vg_n", "vg_m",
-                  "user_curve", "wc_sat", "wc_res", "wc_alpha", "wc_n", "mv")
+                  "user_curve", "wc_sat", "wc_res", "wc_alpha", "wc_n", "mv", "mv_source")
 _HYDRAULIC_NULLABLE = ("ks", "bc_lambda", "bc_psi_b", "fx_a", "fx_b", "fx_c", "gardner_a",
                        "gardner_n", "vg_alpha", "vg_n", "vg_m", "wc_sat", "wc_res", "wc_alpha",
                        "wc_n", "mv")
 #: the retention and the storage (file version 13; spec 018, D3, D4)
 RETENTION_KEYS = ("wc_sat", "wc_res", "wc_alpha", "wc_n", "mv")
 FLOW_KEYS = ("tolerance", "max_iterations", "relaxation", "max_switches", "transient",
-             "initial", "initial_pressure_head", "time_steps", "step_iterations")
+             "initial", "initial_pressure_head", "time_steps", "step_iterations",
+             "initial_surface")
 #: the transient of the flow settings (file version 13; spec 018, D2, D5)
 TRANSIENT_KEYS = ("transient", "initial", "initial_pressure_head", "time_steps",
-                  "step_iterations")
+                  "step_iterations", "initial_surface")
 
 
 def hydraulic_dict(h: md.Hydraulic | None) -> dict | None:
@@ -724,10 +731,11 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
     coupled = getattr(r, "version", FORMAT_VERSION) >= 14        # spec 019
     seismic = getattr(r, "version", FORMAT_VERSION) >= 15        # spec 020
     moving = getattr(r, "version", FORMAT_VERSION) >= 25         # spec 028
+    loaded = getattr(r, "version", FORMAT_VERSION) >= 36         # spec 041, D6
     for k, st in enumerate(r.lst(d["stages"], "stages")):
         o = r.obj(st, f"stages, {k}", ("id", "name") + (("time",) if timed else ())
                   + (("consolidation",) if coupled else ()) + (("kh", "kv") if seismic else ())
-                  + (("dynamic",) if moving else ()))
+                  + (("dynamic",) if moving else ()) + (("initial_excess",) if loaded else ()))
         if o is not None and r.typed(o["id"], f"stages, {k}, id", str) \
                 and r.typed(o["name"], f"stages, {k}, name", str) \
                 and (not timed or r.typed(o["time"], f"stages, {k}, time", _NUM, nullable=True)) \
@@ -735,10 +743,13 @@ def _model(r: _Reader, d: dict) -> md.Model | None:
                                             bool)) \
                 and (not seismic or (r.typed(o["kh"], f"stages, {k}, kh", _NUM)
                                      & r.typed(o["kv"], f"stages, {k}, kv", _NUM))) \
-                and (not moving or r.typed(o["dynamic"], f"stages, {k}, dynamic", bool)):
+                and (not moving or r.typed(o["dynamic"], f"stages, {k}, dynamic", bool)) \
+                and (not loaded or r.typed(o["initial_excess"], f"stages, {k}, initial_excess",
+                                           _NUM)):
             stages.append(md.Stage(o["id"], o["name"], o.get("time"),
                                    o.get("consolidation", False), o.get("kh", 0.0),
-                                   o.get("kv", 0.0), o.get("dynamic", False)))
+                                   o.get("kv", 0.0), o.get("dynamic", False),
+                                   o.get("initial_excess", 0.0)))
     ids = [s.id for s in stages]
     return md.Model(
         analysis=d["analysis"], units=d["units"], summary=summary,
@@ -832,13 +843,15 @@ FREEZING = {"porosity": (_NUM, True), "content": (_NUM, True), "dry_density": (_
             "eta": (_NUM, True)}
 #: what version 32 adds to ``freezing`` (spec 033, ampliación, D29)
 FREEZING_32 = {"quartz": (_NUM, True), "surface": (_NUM, True)}
+#: what version 36 adds to it (spec 041, D10)
+FREEZING_36 = {"content_source": (str, False)}
 
 
 def freezing_dict(w) -> dict | None:
     if w is None:
         return None
     return {**{k: getattr(w, k) for k in FREEZING}, "table": [list(r) for r in w.table],
-            **{k: getattr(w, k) for k in FREEZING_32}}
+            **{k: getattr(w, k) for k in {**FREEZING_32, **FREEZING_36}}}
 THERMAL_CONDITION_KEYS = ("kind", "name", "span", "vertex", "active", "values", "h", "function")
 
 
@@ -859,7 +872,9 @@ def thermal_dict(m: md.Model) -> dict:
                             "vertex": _pt(c.vertex), "active": _stage_map(m, c.active),
                             "values": _stage_map(m, c.values), "h": c.h,
                             "function": c.function,
-                            **{k: getattr(c, k) for k in CONDITION_34}}
+                            **{k: getattr(c, k) for k in CONDITION_34},
+                            "end_values": (_stage_map(m, c.end_values) if c.end_values
+                                           else None)}
                            for c in m.thermal_conditions],
             "sections": [{"name": x.name, "vertices": [_pt(v) for v in x.vertices]}
                          for x in m.heat_sections],
@@ -905,7 +920,9 @@ def _thermal_property(r, value, w):
 
 def _freezing(r, value, w):
     """The water that freezes of a material (file version 31), or False."""
-    keys = dict(FREEZING, **(FREEZING_32 if getattr(r, "version", FORMAT_VERSION) >= 32 else {}))
+    version = getattr(r, "version", FORMAT_VERSION)
+    keys = dict(FREEZING, **(FREEZING_32 if version >= 32 else {}),
+                **(FREEZING_36 if version >= 36 else {}))
     o = r.obj(value, w, tuple(keys) + ("table",))
     if o is None or not all([r.typed(o[k], f"{w}, {k}", kind, nullable=null)
                              for k, (kind, null) in keys.items()]):
@@ -924,6 +941,7 @@ def _thermal(r, value, stages) -> dict:
     freezes = getattr(r, "version", FORMAT_VERSION) >= 31       # spec 033
     carries = getattr(r, "version", FORMAT_VERSION) >= 33       # spec 034
     special = getattr(r, "version", FORMAT_VERSION) >= 34       # spec 035
+    sloped = getattr(r, "version", FORMAT_VERSION) >= 36        # spec 041, D9
     o = r.obj(value, "thermal", tuple(THERMAL_SETTINGS) + ("conditions", "sections")
               + (THERMAL_CONSTANTS if freezes else ()) + (tuple(THERMAL_33) if carries else ())
               + (tuple(THERMAL_34) + ("grids", "climates") if special else ()))
@@ -942,7 +960,8 @@ def _thermal(r, value, stages) -> dict:
     conditions, sections = [], []
     for k, x in enumerate(r.lst(o["conditions"], "thermal, conditions")):
         w = f"thermal, conditions, {k}"
-        c = r.obj(x, w, THERMAL_CONDITION_KEYS + (tuple(CONDITION_34) if special else ()))
+        c = r.obj(x, w, THERMAL_CONDITION_KEYS + (tuple(CONDITION_34) if special else ())
+                  + (("end_values",) if sloped else ()))
         if c is None or not (r.typed(c["kind"], f"{w}, kind", str)
                              & r.typed(c["name"], f"{w}, name", str)
                              & r.typed(c["h"], f"{w}, h", _NUM)
@@ -959,6 +978,11 @@ def _thermal(r, value, stages) -> dict:
         values = r.stage_map(c["values"], f"{w}, values", stages, _NUM)
         if active is None or values is None:
             continue
+        if sloped and c["end_values"] is not None:
+            ends = r.stage_map(c["end_values"], f"{w}, end_values", stages, _NUM)
+            if ends is None:
+                continue
+            extra["end_values"] = tuple(float(v) for v in ends)
         conditions.append(md.ThermalCondition(
             c["kind"], _span_of(r, c["span"], f"{w}, span"),
             r.point(c["vertex"], f"{w}, vertex", nullable=True), active,
@@ -1191,13 +1215,15 @@ def _tension_cracks(r, value):
     out = []
     for k, x in enumerate(r.lst(value, "tension_cracks")):
         w = f"tension_cracks, {k}"
-        o = r.obj(x, w, CRACK_KEYS)
+        named = getattr(r, "version", FORMAT_VERSION) >= 36      # spec 041, D3
+        o = r.obj(x, w, CRACK_KEYS if named else CRACK_KEYS[:-1])
         if o is None:
             continue
         if (r.typed(o["boundary"], f"{w}, boundary", str) & r.typed(o["water"], f"{w}, water", str)
                 & r.typed(o["percent"], f"{w}, percent", _NUM)
                 & r.typed(o["elevation"], f"{w}, elevation", _NUM, nullable=True)
-                & r.typed(o["depth"], f"{w}, depth", _NUM, nullable=True)):
+                & r.typed(o["depth"], f"{w}, depth", _NUM, nullable=True)
+                & (not named or r.typed(o["surface"], f"{w}, surface", str, nullable=True))):
             out.append(md.TensionCrack(**o))
     return out
 
@@ -1243,7 +1269,9 @@ def _flow_conditions(r, value, stages):
 
 def _flow(r, value):
     timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
-    keys = FLOW_KEYS if timed else tuple(k for k in FLOW_KEYS if k not in TRANSIENT_KEYS)
+    named = getattr(r, "version", FORMAT_VERSION) >= 36          # spec 041, D18
+    keys = tuple(k for k in FLOW_KEYS if (timed or k not in TRANSIENT_KEYS)
+                 and (named or k != "initial_surface"))
     o = r.obj(value, "flow", keys)
     if o is None:
         return md.FlowSettings()
@@ -1258,6 +1286,8 @@ def _flow(r, value):
                          nullable=True)
                & r.typed(o["time_steps"], "flow, time_steps", int)
                & r.typed(o["step_iterations"], "flow, step_iterations", int))
+    if named:
+        ok &= r.typed(o["initial_surface"], "flow, initial_surface", str, nullable=True)
     return md.FlowSettings(**o) if ok else md.FlowSettings()
 
 
@@ -1304,13 +1334,16 @@ def _hydraulic(r, value, w):
     if value is None:
         return None
     timed = getattr(r, "version", FORMAT_VERSION) >= 13          # spec 018
-    keys = HYDRAULIC_KEYS if timed else tuple(k for k in HYDRAULIC_KEYS
-                                              if k not in RETENTION_KEYS)
+    sourced = getattr(r, "version", FORMAT_VERSION) >= 36        # spec 041, D5
+    keys = tuple(k for k in HYDRAULIC_KEYS if (timed or k not in RETENTION_KEYS)
+                 and (sourced or k != "mv_source"))
     o = r.obj(value, f"{w}, hydraulic", keys)
     if o is None:
         return False
     w = f"{w}, hydraulic"
     ok = r.typed(o["model"], f"{w}, model", str)
+    if sourced:
+        ok &= r.typed(o["mv_source"], f"{w}, mv_source", str)
     for k in ("k2_k1", "angle", "kr_min"):
         ok &= r.typed(o[k], f"{w}, {k}", _NUM)
     for k in _HYDRAULIC_NULLABLE:

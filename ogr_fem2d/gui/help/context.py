@@ -61,7 +61,7 @@ DIALOG_TOPICS = {
     "HydraulicPropertyDialog": "calc-water", "FlowConditionDialog": "calc-water",
     "FlowConditionsDialog": "calc-water", "FlowSettingsDialog": "calc-water",
     "DischargeSectionsDialog": "calc-water", "FlowRunDialog": "calc-water",
-    "DrainageDialog": "calc-consolidation",
+    "DrainageDialog": "calc-consolidation", "ConsolidationDialog": "calc-consolidation",
     # the supports
     "LinerPropertiesDialog": "calc-supports", "LinersDialog": "calc-supports",
     "BoltPropertiesDialog": "calc-supports", "BoltPatternDialog": "calc-supports",

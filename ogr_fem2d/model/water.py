@@ -40,12 +40,15 @@ this program's is how the data are FOUND:
 * **the ponded water** (D4) is a normal pressure gamma_w (level - y) on the
   sides of the active mesh that face the water: a side of one active
   element whose outward neighbourhood (a point just outside its middle)
-  stands above the ground over its x and below the level of the ponded
-  water there. A side of a lateral boundary of the model is not loaded (no
+  stands above the ground over its x, where some of it is below the level
+  of the ponded water. A side of a lateral boundary of the model is not loaded (no
   ground stands outside the model), nor the roof of a tunnel (the ground is
-  above it). The pressure is linear along the side between its two ends;
-  a side the level crosses gets the pressure of its ends (0 at the dry
-  end), an approximation that the mesh refines;
+  above it). A straight side all under one plane of water has the pressure
+  linear between its two ends; a curved one, one the level crosses or one
+  over which the water table bends carries the water itself
+  (``engine.EdgeLoad.water``), which the engine integrates exactly on its
+  wet part (spec 041, D2; before it, the pressure of its ends, 0 at the dry
+  one);
 * **the unit weight of each point** (D5) is given to the engine only when a
   material uses its saturated weight: below the stage's water table the
   saturated one, above it the natural one; a point ON the water table (a
@@ -81,6 +84,7 @@ from ..engine import model as em
 from ..engine import topology as tp
 from ..engine.initial_stress import integration_point_coordinates
 from ..engine.model import Problem
+from ..engine.reference import loads as el
 from . import field
 from . import model as md
 from . import suction
@@ -365,9 +369,41 @@ def _columns(m, base, mesh: _Mesh, surfaces, xs, ys) -> list[float]:
             else (out[i] if found[i] else out[n + i]) for i in range(n)]
 
 
-def _level_or(surfaces, x: float, level: float) -> float:
-    found = wr.ponded_water_level(surfaces, x)
-    return level if found is None else found
+def _surface_over(surfaces, xa: float, xb: float):
+    """The free surface of the ponded water over [xa, xb], as the engine takes
+    it (``EdgeLoad.water``): (x, level) at its ends, at every vertex of the
+    water tables between them and where two of them cross (the highest one
+    rules); None where no water table covers any of them. An end that none
+    covers has the level of the nearest point that one does."""
+    xs = {xa, xb} | {float(v.x) for _kind, p in surfaces for v in p.vertices if xa < v.x < xb}
+    xs = sorted(xs)
+    crossings = []
+    for x0, x1 in zip(xs, xs[1:]):
+        # the two sides of every piece are linear in each water table
+        rows = [(wr.ponded_water_level([s], x0), wr.ponded_water_level([s], x1))
+                for s in surfaces]
+        rows = [r for r in rows if None not in r]
+        for i, (a0, a1) in enumerate(rows):
+            for b0, b1 in rows[:i]:
+                if (a0 - b0) * (a1 - b1) < 0.0:
+                    crossings.append(x0 + (x1 - x0) * (a0 - b0) / ((a0 - b0) - (a1 - b1)))
+    out = [(x, wr.ponded_water_level(surfaces, x)) for x in sorted({*xs, *crossings})]
+    out = tuple((float(x), float(level)) for x, level in out if level is not None)
+    return out or None
+
+
+def _depth_at(side, surface, s: float) -> float:
+    shape, _d = el.side_functions(len(side), s)
+    x, y = (sum(n * p[c] for n, p in zip(shape, side)) for c in (0, 1))
+    return el.water_level(surface, x) - y
+
+
+def _straight(side, scale: float) -> bool:
+    """Whether the mid-side node of a side is at the middle of its chord."""
+    if len(side) == 2:
+        return True
+    (ax, ay), (mx, my), (bx, by) = side
+    return max(abs(mx - 0.5 * (ax + bx)), abs(my - 0.5 * (ay + by))) <= HAIR * scale
 
 
 def _ponded(m: md.Model, base: em.EngineModel, mesh: _Mesh, surfaces, active
@@ -401,12 +437,21 @@ def _ponded(m: md.Model, base: em.EngineModel, mesh: _Mesh, surfaces, active
     for (e, k), (px, py), g, (a, b) in zip(sides, probes, ground, ends):
         if np.isnan(g) or py < g - eps:
             continue
-        level = wr.ponded_water_level(surfaces, px)
-        if level is None or level <= py:
+        surface = _surface_over(surfaces, min(a[0], b[0]), max(a[0], b[0]))
+        if surface is None:
             continue
-        pa, pb = (gamma_w * wr.ponded_depth(_level_or(surfaces, q[0], level), q[1])
-                  for q in (a, b))
-        if pa == 0.0 and pb == 0.0:
+        side = [base.nodes[n] for n in tp.sides(base.elements[e])[k] if n is not None]
+        side = [side[0]] + side[2:] + [side[1]]        # corner, mid-side node, corner
+        at = el.stretches(el.water_breaks(side, surface))
+        if not any(_depth_at(side, surface, 0.5 * (s0 + s1)) > HAIR * mesh.scale
+                   for s0, s1 in at):
             continue
-        out.append(em.EdgeLoad(e, k, (-pa, 0.0), (-pb, 0.0), normal=True))
+        if len(at) == 1 and _straight(side, mesh.scale):
+            # all of it under one plane of water: linear between its ends, exact
+            pa, pb = (gamma_w * wr.ponded_depth(el.water_level(surface, q[0]), q[1])
+                      for q in (a, b))
+            out.append(em.EdgeLoad(e, k, (-pa, 0.0), (-pb, 0.0), normal=True))
+        else:
+            out.append(em.EdgeLoad(e, k, (0.0, 0.0), (0.0, 0.0), normal=True,
+                                   water=(gamma_w, surface)))
     return tuple(out)

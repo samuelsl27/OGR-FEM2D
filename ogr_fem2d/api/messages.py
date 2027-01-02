@@ -68,7 +68,7 @@ _ENTRIES = [
                              "from 0 to {count}."),
     _spec("fem.stage.edit", "{where} must be {{\"insert\": index}} or {{\"delete\": index}}."),
     _spec("fem.stage.values", "{where} must be an object with some of name, time, consolidation, "
-                              "dynamic."),
+                              "dynamic, initial_excess."),
     _spec("fem.stage.rows", "stages_values has {given} entries, and the table has {count} stages: "
                             "give one for each."),
     _spec("fem.strata.shape", "strata[{index}] must be {{\"bottom\", \"unit_weight\", \"k\", \"kz\"}}."),

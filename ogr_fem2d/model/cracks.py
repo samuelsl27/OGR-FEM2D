@@ -16,7 +16,11 @@ within its stretch of x. In the zone:
 * the water of its crack (``model.TensionCrack``; dry when none is given):
   the level y_w(x) in the vertical of x between the bottom of the crack (the
   polyline) and its top (the ground of the stage), by the core's
-  ``TensionCrackProperties.water_level_at``; the pressure gamma_w (y_w - y)
+  ``TensionCrackProperties.water_level_at``; or up to a water table or a
+  piezometric line of the model that the crack names (spec 041, D3), held
+  between the bottom and the top too, and refused where that surface does not
+  cover the zone (spec 010, D11: the core would take the crack for dry); the
+  pressure gamma_w (y_w - y)
   below it; where the point has a pressure already, the larger of the two.
   With sigma'_1 <= 0 in the zone (tension positive), the total stress normal
   to any plane is <= -p: the water pushes the faces of the cracks that open
@@ -26,9 +30,12 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from ..engine import topology as tp
 
 import numpy as np
+from ogr_core.geometry.primitives import Polyline, Vertex
 from ogr_core.geometry.tension_crack import TensionCrackProperties, WaterLevelMode
 
 from ..engine.model import Problem
@@ -75,7 +82,41 @@ def properties(c: md.TensionCrack) -> TensionCrackProperties:
     """The core's description of the water of a crack."""
     return TensionCrackProperties(mode=WaterLevelMode(c.water), percent_filled=c.percent,
                                   elevation=0.0 if c.elevation is None else c.elevation,
-                                  depth=0.0 if c.depth is None else c.depth)
+                                  depth=0.0 if c.depth is None else c.depth,
+                                  piezo_id=c.surface if c.water == md.CRACK_PIEZOMETRIC else None)
+
+
+@dataclass(frozen=True)
+class _Surface:
+    """A water surface as ``water_level_at`` takes it: with a ``polyline``."""
+    polyline: Polyline
+
+
+def surfaces_of(m: md.Model, c: md.TensionCrack) -> dict:
+    """The surface a crack names, as the arguments of the core's
+    ``water_level_at`` (spec 041, D3); empty for the other modes."""
+    if c.surface is None:
+        return {}
+    found = _Surface(Polyline([Vertex(*v) for v in m.water_surface(c.surface).vertices]))
+    if c.water == md.CRACK_WATER_TABLE:
+        return {"water_table": found}
+    return {"piezos": {c.surface: found}}
+
+
+def _refuse_uncovered(m: md.Model, k: int, rows) -> None:
+    """ModelError when the surface of a crack does not reach a point of its
+    zone (spec 041, D3): ``rows``, (crack, x) of every point with water."""
+    out = {}
+    for c, x in rows:
+        if c.surface is None or c.boundary in out:
+            continue
+        if y_on(m.water_surface(c.surface).vertices, x) is None:
+            out[c.boundary] = Problem(
+                "crack", f"stage {m.stages[k].id!r}, water of the tension crack {c.boundary!r}",
+                f"the water surface {c.surface!r} does not cover x = {x:.6g}, in the zone of the "
+                "crack: draw it over the whole zone (spec 041, D3)")
+    if out:
+        raise md.ModelError(list(out.values()))
 
 
 def has_water(m: md.Model) -> bool:
@@ -140,6 +181,8 @@ def stage_pressures(m: md.Model, base, k: int, active, xy, pressures, in_zone):
               and lines[in_zone[elem[g]]][1].water != md.CRACK_DRY]
     if not points:
         return pressures
+    _refuse_uncovered(m, k, [(lines[in_zone[elem[g]]][1], xy[g][0]) for g in points])
+    named = {c.boundary: surfaces_of(m, c) for _b, c in lines}
     ground = _Mesh(base, active).ground([xy[g][0] for g in points])
     out = list(pressures) if pressures is not None else [0.0] * base.n_points
     for g, top in zip(points, ground):
@@ -148,7 +191,7 @@ def stage_pressures(m: md.Model, base, k: int, active, xy, pressures, in_zone):
         bottom = y_on(b.vertices, x)
         if bottom is None or np.isnan(top):
             continue
-        level = properties(c).water_level_at(x, float(top), bottom)
+        level = properties(c).water_level_at(x, float(top), bottom, **named[c.boundary])
         p = gamma_w * (level - y)
         if p > out[g]:
             out[g] = p

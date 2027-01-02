@@ -1,7 +1,7 @@
 {
   "format": "ogr-fem2d",
-  "format_version": 35,
-  "written_by": "OGR FEM2D 0.0.185",
+  "format_version": 36,
+  "written_by": "OGR FEM2D 0.0.212",
   "summary": {
     "title": "Tutorial 3",
     "author": "",
@@ -78,7 +78,8 @@
         "wc_res": null,
         "wc_alpha": null,
         "wc_n": null,
-        "mv": null
+        "mv": null,
+        "mv_source": "given"
       },
       "thermal": null,
       "variations": [],
@@ -93,7 +94,8 @@
       "consolidation": false,
       "kh": 0.0,
       "kv": 0.0,
-      "dynamic": false
+      "dynamic": false,
+      "initial_excess": 0.0
     }
   ],
   "assignments": [
@@ -208,7 +210,8 @@
     "initial": "steady",
     "initial_pressure_head": null,
     "time_steps": 0,
-    "step_iterations": 30
+    "step_iterations": 30,
+    "initial_surface": null
   },
   "discharge_sections": [],
   "tension_cracks": [],

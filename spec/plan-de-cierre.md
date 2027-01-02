@@ -150,6 +150,10 @@ la spec de su área si sigue abierta, o en una nueva.
 
 ### Spec 041 — Agua, consolidación y térmico (10)
 
+> **Hecha el 2027-01-02** (v0.0.209 a v0.0.212), en `spec/completed/041-agua-consolidacion-y-termico/`. Resuelve estas 10 (de la
+> 019-07, el exceso inicial; la cavitación y el caudal del exceso se cierran sin hacer) y comprueba REP-29, que ya lo
+> estaba. Deja dos entradas abiertas: 041-02 y 041-03.
+
 | Id | Qué | Qué hacer |
 |---|---|---|
 | [010-11](pendientes.md#p-010-11) | El embalse en un lado que el nivel corta | Partir el lado en el punto de corte del nivel e integrar la presión exacta en el tramo mojado; añadir una identidad. Puede mover números de casos con embalse. |

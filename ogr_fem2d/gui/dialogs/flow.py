@@ -28,6 +28,7 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Callable, Optional
 
 from PySide6.QtCore import QSize, Qt
@@ -38,6 +39,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 from ogr_core.units import Quantity as Q
 from ogr_ui.i18n import tr
 
+from ...model import flow as fl
 from ...model import model as md
 from .. import units
 from .fields import KeptCells, KeptEdit, Number, PointsEdit, fixed_item
@@ -139,19 +141,28 @@ class HydraulicPropertyDialog(Unapplied, QDialog):
         for key, text, measure in RETENTION:
             edit = KeptEdit()
             self.retention[key] = edit
+            if key == "mv":                                   # spec 041, D5
+                self.mv_source = QComboBox()
+                self.mv_source.addItem(tr("Given"), md.MV_GIVEN)
+                self.mv_source.addItem(tr("From its elasticity: 1/Eoed + n/Kw"),
+                                       md.MV_ELASTICITY)
+                form.addRow(tr("Where mv comes from"), self.mv_source)
             form.addRow(units.titled(m, text, measure), edit)
         lay.addLayout(form)
         self.form = form
         lay.addWidget(_note(tr("The functions are the core's; Gardner and van Genuchten read the "
                                "suction as a height of water, the others as a pressure.")))
         lay.addWidget(_note(tr("The retention (van Genuchten 1980; with its function, its α and "
-                               "n are those above) and mv have no default: a transient flow and "
-                               "a χ need them. Ss = γw mv.")))
+                               "n are those above) and mv have no default: a transient flow "
+                               "needs mv, and the retention of every material that may lose its "
+                               "saturation; a χ needs the retention. Ss = γw mv, and from the "
+                               "elasticity Eoed = E(1 − ν)/((1 + ν)(1 − 2ν)).")))
         self.error = QLabel("")
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
         self.function.currentIndexChanged.connect(self._visible)
+        self.mv_source.currentIndexChanged.connect(self._visible)
         if material is not None and self.material.findData(material) >= 0:
             self.material.setCurrentIndex(self.material.findData(material))
         self.material.currentIndexChanged.connect(lambda _k: self.turn_combo(self.material))
@@ -191,6 +202,7 @@ class HydraulicPropertyDialog(Unapplied, QDialog):
         self.kr_min.put(h.kr_min)
         for key, _name, measure in RETENTION:
             self.retention[key].put(getattr(h, key), units.measure(self.model, measure)[0])
+        self.mv_source.setCurrentIndex(self.mv_source.findData(h.mv_source))
         p = units.measure(self.model, "pressure")[0]
         self.curve_shown = "\n".join(f"{units.shown(a * p)}, {units.shown(b * f)}"
                                      for a, b in h.user_curve)
@@ -219,6 +231,21 @@ class HydraulicPropertyDialog(Unapplied, QDialog):
             row_on(self.form, self.retention[key], model != "van_genuchten",
                    tr("With the function of van Genuchten, its α and n above are also those of "
                       "the retention."))
+        given = self.mv_source.currentData() == md.MV_GIVEN
+        x = self.model.material(self.material.currentData()) if self.material.count() else None
+        why, value = None, None
+        if x is not None and not given:
+            x = replace(x, hydraulic=replace(x.hydraulic or md.Hydraulic(), mv=None,
+                                             mv_source=md.MV_ELASTICITY))
+            why, value = fl.no_elastic_mv(x), fl.storage_mv(x)
+        row_on(self.form, self.retention["mv"], given,
+               tr("The flow takes it from the elasticity of the material."))
+        self.retention["mv"].setPlaceholderText(
+            "" if value is None else units.shown(
+                value * units.measure(self.model, "per_pressure")[0]))
+        self.mv_source.setToolTip("" if why is None else tr(
+            "This material has no constant elasticity for it: its law, its E with depth, or no "
+            "E and ν. The calculation would refuse it."))
 
     def changes(self) -> dict:
         """The arguments of ``hydraulic_property_set`` (ValueError when a
@@ -246,9 +273,15 @@ class HydraulicPropertyDialog(Unapplied, QDialog):
         for key, _name, _measure in RETENTION:
             if key in md.RETENTION_OWN and model == "van_genuchten":
                 continue
+            if key == "mv" and self.mv_source.currentData() != md.MV_GIVEN:
+                continue
             value = self.retention[key].read()
             if value is not None:
                 out[key] = value
+        x = self.model.material(out["material"])
+        source = self.mv_source.currentData()
+        if source != (x.hydraulic or md.Hydraulic()).mv_source:
+            out["mv_source"] = source
         return {k: v for k, v in out.items() if v is not None}
 
     def _applied(self) -> bool:
@@ -438,10 +471,18 @@ class FlowSettingsDialog(QDialog):
         self.initial = QComboBox()
         self.initial.addItem(tr("The steady flow of the first stage"), "steady")
         self.initial.addItem(tr("A uniform pressure head"), "pressure_head")
+        self.initial.addItem(tr("The head of a water table"), "water_table")
         self.initial.setCurrentIndex(max(self.initial.findData(f.initial), 0))
         tf.addRow(tr("Initial field"), self.initial)
         self.p0 = KeptEdit(f.initial_pressure_head, length, needed=True)
         tf.addRow(units.titled(m, "Initial pressure head", "length"), self.p0)
+        self.surface = QComboBox()                               # spec 041, D18
+        for s in m.water_surfaces:
+            if s.kind == md.WATER_TABLE:
+                self.surface.addItem(s.name or s.id, s.id)
+        self.surface.setCurrentIndex(max(self.surface.findData(f.initial_surface), 0))
+        tf.addRow(tr("Initial water table"), self.surface)
+        self._transient_form = tf
         self.time_steps = Number(m, float(f.time_steps), Q.DIMENSIONLESS, decimals=0, lo=0,
                                  hi=100000)
         tf.addRow(tr("Time steps of a stage (0: automatic)"), self.time_steps.box)
@@ -449,7 +490,8 @@ class FlowSettingsDialog(QDialog):
                                       lo=1, hi=100000)
         tf.addRow(tr("Picard passes of a time step"), self.step_iterations.box)
         tf.addRow(_note(tr("The time of each stage is in Analysis > Stages; every "
-                           "material of the flow needs its retention and mv.")))
+                           "material of the flow needs its mv, and its retention unless it "
+                           "stays saturated.")))
         lay.addWidget(box)
         self.transient.toggled.connect(self._visible)
         self.initial.currentIndexChanged.connect(self._visible)
@@ -470,6 +512,11 @@ class FlowSettingsDialog(QDialog):
         for w in (self.initial, self.time_steps.box, self.step_iterations.box):
             w.setEnabled(on)
         self.p0.setEnabled(on and self.initial.currentData() == "pressure_head")
+        table = self.initial.currentData() == "water_table"
+        row_on(self._transient_form, self.surface, on and table and self.surface.count() > 0,
+               tr("The model has no water table: Groundwater > Add Water Table.")
+               if on and table else
+               tr("Only with the head of a water table as the initial field."))
 
     def changes(self) -> dict:
         f = self.model.flow
@@ -483,6 +530,8 @@ class FlowSettingsDialog(QDialog):
         out["initial"] = initial
         if initial == "pressure_head":
             out["initial_pressure_head"] = self.p0.read(empty=False)
+        elif initial == "water_table" and self.surface.currentData() is not None:
+            out["initial_surface"] = self.surface.currentData()
         out = {k: v for k, v in out.items() if v != getattr(f, k)}
         if self.core_switches.isChecked():
             if f.max_switches is not None:

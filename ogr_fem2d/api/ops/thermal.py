@@ -47,7 +47,7 @@ _FREEZING = {"porosity": float, "content": float, "dry_density": float, "curve":
              "latent": bool, "capacity": str, "solid_heat": float, "law": str,
              "solid_conductivity": float, "texture": str, "dry": str, "kappa_unfrozen": float,
              "kappa_frozen": float, "chi": float, "eta": float, "quartz": float,
-             "surface": float}
+             "surface": float, "content_source": str}
 _PROPERTY = {"conductivity": float, "ratio": float, "angle": float, "capacity": float,
              "source": float, "initial": float, "expansion": float}
 UNITS = {"temperature": "C", "flux": "W/m2", "heat": "W per metre (J per metre in a transient)"}
@@ -134,7 +134,11 @@ def thermal_property_set(ws, material: str, project_id: Optional[str] = None,
     "cote_konrad" with solid_conductivity, kappa_unfrozen, kappa_frozen, chi and
     eta; quartz, the quartz content 0 to 1, in place of solid_conductivity);
     curve "anderson_tice" with surface, the specific surface (m2/g), liquidus 0
-    and no residual; the values given change those it has; an empty object
+    and no residual; curve "retention" (spec 041, D10; Dall'Amico et al. 2011),
+    the unfrozen water of the retention of the hydraulic property of the
+    material, liquidus 0 and no residual; content_source ("given"; "flow": the
+    water content of each element is that of the flow of the stage, by the same
+    retention, and content is not given); the values given change those it has; an empty object
     removes it. ``grid`` (spec 035, D7): the id of a temperature grid that
     gives the material its temperature (the start of a transient, or the
     static one) in place of ``initial``; an empty string removes it.
@@ -204,7 +208,8 @@ def thermal_condition_set(ws, kind: str, project_id: Optional[str] = None,
                           condition: Optional[int] = None, n_freezing: Optional[float] = None,
                           n_thawing: Optional[float] = None, h_function: Optional[str] = None,
                           maximum: Optional[float] = None, difference: Optional[float] = None,
-                          climate: Optional[str] = None) -> dict:
+                          climate: Optional[str] = None, end_value: Optional[float] = None,
+                          end_values: Optional[dict] = None) -> dict:
     """A thermal condition on a stretch of a boundary or at a vertex:
     "temperature" (C), "flux" (along a stretch, W/m2, positive into the
     ground), "nodal_flux" (at a vertex, W per metre, positive into the
@@ -226,7 +231,13 @@ def thermal_condition_set(ws, kind: str, project_id: Optional[str] = None,
     ``maximum`` C or colder and the ground is warmer than the air by
     ``difference`` C or more (both needed; a transient only).
     "surface_balance" (along a stretch): the surface energy balance of the
-    climate ``climate`` (climate_set); its values are 0."""
+    climate ``climate`` (climate_set); its values are 0.
+
+    Spec 041 (D9): a temperature on a stretch may have another value at its
+    end (``end_value`` in every stage; ``end_values``: {stage id: value} for
+    some, the others as they are, or as the start): between the value, at its
+    start, and that one it is linear along the stretch. An empty
+    ``end_values`` takes it away: one value all along."""
     if kind not in md.THERMAL_KINDS:
         raise unknown("thermal condition kind", kind, list(md.THERMAL_KINDS))
     span, v = _where(boundary, start, end, vertex)
@@ -259,6 +270,12 @@ def thermal_condition_set(ws, kind: str, project_id: Optional[str] = None,
         if h is not None or old is None:
             changes["h"] = _opt(h, float, "h") or 0.0
         changes.update(special)
+        if end_values == {} and end_value is None:
+            changes["end_values"] = ()
+        elif end_value is not None or end_values is not None:
+            kept = (old.end_values if old is not None else ()) or changes["values"]
+            changes["end_values"] = _stage_values(m, _opt(end_value, float, "end_value"),
+                                                  end_values, kept)
         return ed.set_thermal_condition(m, k, **changes)
     handle, m = edit(ws, project_id, say("fem.step.thermal_condition_set"), change)
     c = ogr_file.thermal_dict(m)["conditions"][out["condition"]]

@@ -830,6 +830,8 @@ class Writer:
             _big(g, "coupled", np.asarray(outcome.coupled, dtype=np.uint8), lvl)
             g.attrs["duration"] = float(outcome.duration)
             g.attrs["theta"] = float(outcome.theta)
+            if getattr(outcome, "excess_volume", None) is not None:      # spec 041, D7
+                g.attrs["excess_volume"] = np.asarray(outcome.excess_volume, dtype=float)
         if getattr(outcome, "dynamic", None) is not None:
             _write_dynamic(g.create_group("dynamic"), outcome.dynamic, self.records, lvl)
         if outcome.modes:
@@ -1356,14 +1358,36 @@ class Results:
 
     def consolidation(self, k: int) -> dict | None:
         """How stage ``k`` was coupled (spec 019): its duration (s), theta and
-        how many elements; None for a stage without excess."""
+        how many elements; and its degree of consolidation (spec 041, D7),
+        ``degree`` = 1 - (the integral of the excess over the coupled ground at
+        the end of the stage) / (that at the start of the stage ``since``, the
+        first of the consolidations in a row it belongs to), None where there
+        is none: an instant, a start without excess, or results of before the
+        v0.0.210. None for a stage without excess."""
         self._check_stage(k)
         with self._open() as f:
             g = f[self._key(k)]
             if "excess_nodes" not in g:
                 return None
+            degree, since = self._degree(f, k)
             return {"duration": float(g.attrs["duration"]), "theta": float(g.attrs["theta"]),
-                    "coupled": int(np.count_nonzero(g["coupled"][()]))}
+                    "coupled": int(np.count_nonzero(g["coupled"][()])),
+                    "degree": degree, "since": since}
+
+    def _degree(self, f, k: int) -> tuple[float | None, int | None]:
+        """(U, the stage it is counted from) of ``consolidation``."""
+        def lasts(j):
+            a = f[self._key(j)].attrs
+            return "excess_volume" in a and float(a["duration"]) > 0.0
+        if not lasts(k):
+            return None, None
+        since = k
+        while since > 0 and lasts(since - 1):
+            since -= 1
+        start = float(f[self._key(since)].attrs["excess_volume"][0])
+        if start == 0.0:
+            return None, since
+        return 1.0 - float(f[self._key(k)].attrs["excess_volume"][1]) / start, since
 
     def dynamic_info(self, k: int) -> dict | None:
         """How the dynamic stage ``k`` was solved (spec 028): the time of its

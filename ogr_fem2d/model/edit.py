@@ -1415,12 +1415,21 @@ def set_water_surface(m: md.Model, surface_id: str | None, kind: str | None = No
 
 
 def delete_water_surface(m: md.Model, surface_id: str) -> md.Model:
-    """Refused while a material uses it in some stage."""
+    """Refused while a material uses it in some stage, or the water of a
+    tension crack or the start of the transient flow does (spec 041)."""
     _water_surface(m, surface_id)
     users = [repr(x.id) for x in m.materials if surface_id in x.water_surfaces]
     if users:
         _fail("in_use", f"water surface {surface_id!r}",
               f"the materials {', '.join(users)} use it: give them another first")
+    cracks = [repr(c.boundary) for c in m.tension_cracks if c.surface == surface_id]
+    if cracks:
+        _fail("in_use", f"water surface {surface_id!r}",
+              f"the water of the tension cracks {', '.join(cracks)} reaches it: give them "
+              "another first")
+    if m.flow.initial_surface == surface_id:
+        _fail("in_use", f"water surface {surface_id!r}",
+              "the transient flow starts from it: give it another initial field first")
     return replace(m, water_surfaces=tuple(s for s in m.water_surfaces if s.id != surface_id))
 
 
@@ -1520,6 +1529,12 @@ def set_material_hydraulic(m: md.Model, material_id: str, clear: bool = False,
                 # its alpha and n are the retention's (spec 018, D3)
                 for name in md.RETENTION_OWN:
                     changes.setdefault(name, None)
+        # an mv given and one from the elasticity leave no room for the other
+        # (spec 041, D5)
+        if changes.get("mv_source") == md.MV_ELASTICITY:
+            changes.setdefault("mv", None)
+        elif changes.get("mv") is not None:
+            changes.setdefault("mv_source", md.MV_GIVEN)
         new = replace(mat, hydraulic=replace(h, **changes))
     return md.refuse_new_problems(m, replace(m, materials=tuple(
         new if x.id == material_id else x for x in m.materials)))
@@ -1881,6 +1896,11 @@ def set_material_thermal(m: md.Model, material_id: str, clear: bool = False,
             if "table" in given:
                 given = dict(given, table=tuple((float(a), float(b))
                                                 for a, b in (given["table"] or ())))
+            # spec 041 (D10): a content given and that of the flow exclude each other
+            if given.get("content_source") == md.CONTENT_FLOW:
+                given = dict(given, content=given.get("content"))
+            elif given.get("content") is not None and "content_source" not in given:
+                given = dict(given, content_source=md.CONTENT_GIVEN)
             old = mat.thermal.freezing if mat.thermal is not None else None
             changes["freezing"] = (None if not given
                                    else replace(old or md.FreezingWater(), **given))
@@ -1905,6 +1925,8 @@ def _thermal_changes(values: dict) -> dict:
         out["active"] = tuple(bool(v) for v in out["active"])
     if "values" in out:
         out["values"] = tuple(float(v) for v in out["values"])
+    if "end_values" in out:
+        out["end_values"] = tuple(float(v) for v in out["end_values"] or ())
     return out
 
 
@@ -1914,8 +1936,9 @@ def add_thermal_condition(m: md.Model, kind: str, value: float = 0.0,
     """A thermal condition (spec 029, D13, D14) on a span or at a vertex,
     acting in every stage with ``value`` in all of them; its state stage by
     stage is changed afterwards with ``set_thermal_condition`` (``active``,
-    ``values``). ``special``: the fields of spec 035 (n_freezing, n_thawing,
-    h_function, maximum, difference, climate)."""
+    ``values``, and ``end_values``, those at the end of the span of a
+    temperature: spec 041, D9). ``special``: the fields of spec 035
+    (n_freezing, n_thawing, h_function, maximum, difference, climate)."""
     allowed = ("n_freezing", "n_thawing", "h_function", "maximum", "difference", "climate")
     unknown = [k for k in special if k not in allowed]
     if unknown:

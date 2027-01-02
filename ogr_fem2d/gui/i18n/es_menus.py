@@ -306,6 +306,7 @@ ES = {
     'Heat Transfer Sections...': 'Secciones de transferencia de calor...',
     'Compute Heat Only': 'Calcular solo el calor',
     'Heat': 'Calor',
+    'Consolidation...': 'Consolidación...',
     'Heat of the Stage...': 'Calor de la fase...',
     'Table of stages': 'Tabla de fases',
 }

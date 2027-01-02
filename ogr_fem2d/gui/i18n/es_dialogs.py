@@ -1614,9 +1614,54 @@ ES = {
     'n of the retention':
         'n de la retención',
     'The retention (van Genuchten 1980; with its function, its α and n are those above) and mv '
-    'have no default: a transient flow and a χ need them. Ss = γw mv.':
+    'have no default: a transient flow needs mv, and the retention of every material that may lose its '
+    'saturation; a χ needs the retention. Ss = γw mv, and from the elasticity Eoed = '
+    'E(1 − ν)/((1 + ν)(1 − 2ν)).':
         'La retención (van Genuchten 1980; con su función, su α y su n son los de arriba) y mv no '
-        'tienen valor por defecto: un flujo transitorio y un χ los necesitan. Ss = γw mv.',
+        'tienen valor por defecto: un flujo transitorio necesita mv, y la retención de todo material '
+        'que pueda dejar de estar saturado; un χ necesita la retención. Ss = γw mv, y de la elasticidad, '
+        'Eoed = E(1 − ν)/((1 + ν)(1 − 2ν)).',
+    # spec 041 (D5, D6, D7, D18)
+    'From its elasticity: 1/Eoed + n/Kw':
+        'De su elasticidad: 1/Eoed + n/Kw',
+    'Given':
+        'Dado',
+    'Where mv comes from':
+        'De dónde sale mv',
+    'The flow takes it from the elasticity of the material.':
+        'El flujo lo toma de la elasticidad del material.',
+    'This material has no constant elasticity for it: its law, its E with depth, or no E and ν. The calculation would refuse it.':
+        'Este material no tiene una elasticidad constante para ello: por su ley, por su E con la profundidad o porque no tiene E y ν. El cálculo lo rechazaría.',
+    'The head of a water table':
+        'La altura de un nivel freático',
+    'Initial water table':
+        'Nivel freático inicial',
+    'Only with the head of a water table as the initial field.':
+        'Solo con la altura de un nivel freático como campo inicial.',
+    'The model has no water table: Groundwater > Add Water Table.':
+        'El modelo no tiene ningún nivel freático: Agua > Añadir nivel freático.',
+    'Initial excess':
+        'Exceso inicial',
+    'Only in a stage that is a consolidation.':
+        'Solo en una fase que es una consolidación.',
+    'Counted from':
+        'Contado desde',
+    'Degree of consolidation U':
+        'Grado de consolidación U',
+    'Duration (%s)':
+        'Duración (%s)',
+    'Elements coupled':
+        'Elementos acoplados',
+    'Largest excess':
+        'Mayor exceso',
+    'U = 1 − ∫pₑ dV / ∫pₑ₀ dV, with pₑ the excess of the coupled ground at the end of the stage and pₑ₀ that at the start of the first of the consolidations in a row. It is that of the dissipation, not of the settlement. With excesses of both signs, or loads that go in along the way, it may leave 0 to 1.':
+        'U = 1 − ∫pₑ dV / ∫pₑ₀ dV, con pₑ el exceso del terreno acoplado al final de la fase y pₑ₀ el del comienzo de la primera de las consolidaciones seguidas. Es el de la disipación, no el del asiento. Con excesos de los dos signos, o con cargas que entran por el camino, puede salir de 0 a 1.',
+    'none: an instant':
+        'ninguno: un instante',
+    'none: no excess at the start':
+        'ninguno: sin exceso al comienzo',
+    'This model is not coupled to its pore water: Analysis > Stages makes a stage a consolidation, and Groundwater > Drainage and Pore Water a material undrained.':
+        'Este modelo no está acoplado con el agua de sus poros: Análisis > Fases hace de una fase una consolidación, y Agua > Drenaje y agua de los poros, no drenado un material.',
     'Transient flow':
         'Flujo transitorio',
     'Each stage evolves over its time from the stage before':
@@ -1632,9 +1677,9 @@ ES = {
     'Picard passes of a time step':
         'Pasadas de Picard de un paso de tiempo',
     'The time of each stage is in Analysis > Stages; every material of the flow needs '
-    'its retention and mv.':
+    'its mv, and its retention unless it stays saturated.':
         'El tiempo de cada fase está en Análisis > Fases; todo material del flujo '
-        'necesita su retención y mv.',
+        'necesita su mv, y su retención salvo que siga saturado.',
     'Consolidation':
         'Consolidación',
     'Theta of the scheme in time (1/2 to 1)':
@@ -1688,6 +1733,16 @@ ES = {
         'Llena bajo una cota',
     'Filled to a depth':
         'Llena hasta una profundidad',
+    'Up to a water table':
+        'Hasta un nivel freático',
+    'Up to a piezometric line':
+        'Hasta una línea piezométrica',
+    'Water surface':
+        'Superficie de agua',
+    'Only with the water of a crack up to a water table or a piezometric line.':
+        'Solo con el agua de una grieta hasta un nivel freático o una línea piezométrica.',
+    'The model has no water surface of that kind: Groundwater > Add Water Table or Add Piezometric Line.':
+        'El modelo no tiene ninguna superficie de agua de ese tipo: Agua > Añadir nivel freático o Añadir línea piezométrica.',
     'There are no tension cracks: Boundaries > Add Tension Crack.':
         'No hay grietas de tracción: Contornos > Añadir grieta de tracción.',
     'Variation with Depth':
@@ -2454,6 +2509,29 @@ ES = {
     # spec 033: the water that freezes
     'Anderson and Tice, of the specific surface (Côté and Konrad 2005)':
         'Anderson y Tice, de la superficie específica (Côté y Konrad 2005)',
+    # spec 041 (D9, D10): the value at the end of a segment, and the water from the flow
+    "From the retention of its hydraulic property (Dall'Amico et al. 2011)":
+        "De la retención de su propiedad hidráulica (Dall'Amico et al. 2011)",
+    'That of the flow of the stage': 'El del flujo de la fase',
+    'With that of the flow, each element takes the water content its retention gives at the '
+    'pressure of the flow of the stage (of a transient flow, at its end): the material needs its '
+    'retention (Hydraulic Properties), and every stage its flow.':
+        'Con el del flujo, cada elemento toma el contenido de agua que da su retención a la '
+        'presión del flujo de la fase (en un flujo transitorio, al final de la fase): el material '
+        'necesita su retención (Propiedades hidráulicas), y cada fase, su flujo.',
+    'Between the value, at the start of each segment clicked, and this one, at its end, the '
+    'temperature is linear along it. Its start and its end are those of the boundary as it was '
+    'drawn. Empty: the same value all along.':
+        'Entre el valor, al principio de cada segmento pulsado, y este, al final, la temperatura '
+        'es lineal a lo largo de él. Su principio y su final son los del contorno tal como se dibujó. '
+        'Vacío: el mismo valor en todo el segmento.',
+    'Value at the end of the segment (empty: the same)':
+        'Valor al final del segmento (vacío: el mismo)',
+    'Value at the end': 'Valor al final',
+    'Of a temperature on a segment: linear along it from its value, at its start. Empty: the same '
+    'value all along.':
+        'De una temperatura en un segmento: lineal a lo largo de él desde su valor, al principio. '
+        'Vacío: el mismo valor en todo el segmento.',
     'Quartz content q (0 to 1; in place of k_s)':
         'Contenido de cuarzo q (0 a 1; en lugar de k_s)',
     'Specific surface S_s (m²/g)':
@@ -3021,8 +3099,8 @@ ES = {
     '«%s» is not a number': '«%s» no es un número',
     '«%s» is not a whole number': '«%s» no es un número entero',
     '«%s»: the decimal mark is a point': '«%s»: el separador decimal es el punto',
-    'The time is the end of the stage, in the unit of the project (Analysis > Project Settings), from the start: for a transient flow, the heat, a consolidation or a dynamic stage. The times grow strictly; only the first may be 0. A consolidation or a dynamic stage lasts from the end of the one before to its own; the static stages go before the dynamic ones.':
-        'El tiempo es el final de la fase, en la unidad del proyecto (Análisis > Ajustes del proyecto), desde el comienzo: para un flujo transitorio, el calor, una consolidación o una fase dinámica. Los tiempos crecen siempre; solo el primero puede ser 0. Una consolidación o una fase dinámica dura desde el final de la anterior hasta el suyo; las fases estáticas van antes de las dinámicas.',
+    'The time is the end of the stage, in the unit of the project (Analysis > Project Settings), from the start: for a transient flow, the heat, a consolidation or a dynamic stage. The times grow strictly; only the first may be 0. A consolidation or a dynamic stage lasts from the end of the one before to its own; the static stages go before the dynamic ones. The initial excess is added to the pore pressure of the coupled ground at the start of a consolidation.':
+        'El tiempo es el final de la fase, en la unidad del proyecto (Análisis > Ajustes del proyecto), desde el comienzo: para un flujo transitorio, el calor, una consolidación o una fase dinámica. Los tiempos crecen siempre; solo el primero puede ser 0. Una consolidación o una fase dinámica dura desde el final de la anterior hasta el suyo; las fases estáticas van antes de las dinámicas. El exceso inicial se suma a la presión intersticial del terreno acoplado al comienzo de una consolidación.',
     'Time step Δt of the dynamic stages (s)': 'Paso de tiempo Δt de las fases dinámicas (s)',
     'No stage is dynamic.': 'Ninguna fase es dinámica.',
     'The only stage cannot be deleted.': 'La única fase no se puede borrar.',

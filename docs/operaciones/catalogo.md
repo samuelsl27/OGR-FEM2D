@@ -1583,7 +1583,9 @@ materials are coupled, with no time. The excess drains where the stage
 has a condition of the flow of a head or of a seepage face
 (flow_condition_set); elsewhere the boundary is impermeable. The steps of
 the stage (analysis_configure) are its steps of time; theta, the
-scheme's.
+scheme's. ``initial_excess`` (kPa, 0 by default; spec 041, D6) is added to
+the excess of every coupled element when the stage starts: what it leaves
+out of balance goes in along the stage, as its loads do.
 
 | Argumento | Tipo | Por defecto |
 |---|---|---|
@@ -1591,6 +1593,7 @@ scheme's.
 | `consolidation` | `bool` | obligatorio |
 | `time` | `float o None` | `None` |
 | `project_id` | `str o None` | `None` |
+| `initial_excess` | `float o None` | `None` |
 
 ### `stage_delete` (edita)
 
@@ -1644,7 +1647,7 @@ order: {"insert": index} puts in a stage as stage_add does, {"delete":
 index} takes one out (indices from 0, in the table as the edits before
 leave it). ``stages_values``: then, one entry per stage of the result,
 with what changes of it: {"name", "time" (s, or null), "consolidation",
-"dynamic"}. ``time_step``: the step of the dynamic stages (s). The model
+"dynamic", "initial_excess" (kPa)}. ``time_step``: the step of the dynamic stages (s). The model
 is checked once, at the end.
 
 | Argumento | Tipo | Por defecto |
@@ -1671,8 +1674,10 @@ then it is the steady flow of its conditions.
 
 The water of a tension crack (a boundary of type tension_crack; spec
 020, D3): dry, filled (to the ground), percent_filled (percent of the
-crack's depth), filled_below_elevation (elevation) or filled_to_depth
-(depth below the ground); its pressure, gamma_w times the depth below the
+crack's depth), filled_below_elevation (elevation), filled_to_depth
+(depth below the ground), use_water_table or use_piezometric (up to the
+water surface ``surface`` of that kind, which has to cover the zone: spec
+041, D3); its pressure, gamma_w times the depth below the
 level, acts as a pore pressure in the zone above the line, the larger
 with any other.
 
@@ -1683,6 +1688,7 @@ with any other.
 | `percent` | `float` | `100.0` |
 | `elevation` | `float o None` | `None` |
 | `depth` | `float o None` | `None` |
+| `surface` | `str o None` | `None` |
 | `project_id` | `str o None` | `None` |
 
 ### `ubiquitous_set` (edita)
@@ -1722,6 +1728,24 @@ their limit.
 | `project_id` | `str o None` | `None` |
 | `stage` | `str o None` | `None` |
 | `bolt` | `int o None` | `None` |
+| `allow_invalid` | `bool` | `False` |
+
+### `consolidation_results`
+
+The coupling to the pore water, stage by stage (spec 019; spec 041,
+D7), of the stages that have it: how long it lasted (s; 0, an instant),
+theta, how many elements were coupled, the largest excess at a node at its
+end (kPa, its absolute value) and its degree of consolidation ``degree``,
+U = 1 - (the integral of the excess over the coupled ground at its end) /
+(that at the start of the stage ``since``, the first of the
+consolidations in a row it belongs to). It is that of the dissipation,
+not of the settlement; None for an instant, and where ``since`` starts
+without excess. With excesses of both signs, or with loads that go in
+along the way, it may leave 0 to 1.
+
+| Argumento | Tipo | Por defecto |
+|---|---|---|
+| `project_id` | `str o None` | `None` |
 | `allow_invalid` | `bool` | `False` |
 
 ### `flow_lines`
@@ -2390,6 +2414,12 @@ through h (times h_function) that works only while the air is at
 "surface_balance" (along a stretch): the surface energy balance of the
 climate ``climate`` (climate_set); its values are 0.
 
+Spec 041 (D9): a temperature on a stretch may have another value at its
+end (``end_value`` in every stage; ``end_values``: {stage id: value} for
+some, the others as they are, or as the start): between the value, at its
+start, and that one it is linear along the stretch. An empty
+``end_values`` takes it away: one value all along.
+
 | Argumento | Tipo | Por defecto |
 |---|---|---|
 | `kind` | `str` | obligatorio |
@@ -2411,6 +2441,8 @@ climate ``climate`` (climate_set); its values are 0.
 | `maximum` | `float o None` | `None` |
 | `difference` | `float o None` | `None` |
 | `climate` | `str o None` | `None` |
+| `end_value` | `float o None` | `None` |
+| `end_values` | `dict o None` | `None` |
 
 ### `thermal_property_set` (edita)
 
@@ -2433,7 +2465,11 @@ solid_conductivity, texture "coarse"/"fine" and dry "natural"/"crushed";
 "cote_konrad" with solid_conductivity, kappa_unfrozen, kappa_frozen, chi and
 eta; quartz, the quartz content 0 to 1, in place of solid_conductivity);
 curve "anderson_tice" with surface, the specific surface (m2/g), liquidus 0
-and no residual; the values given change those it has; an empty object
+and no residual; curve "retention" (spec 041, D10; Dall'Amico et al. 2011),
+the unfrozen water of the retention of the hydraulic property of the
+material, liquidus 0 and no residual; content_source ("given"; "flow": the
+water content of each element is that of the flow of the stage, by the same
+retention, and content is not given); the values given change those it has; an empty object
 removes it. ``grid`` (spec 035, D7): the id of a temperature grid that
 gives the material its temperature (the start of a transient, or the
 static one) in place of ``initial``; an empty string removes it.
@@ -2625,11 +2661,12 @@ transient flow (spec 018): ``transient`` (false: each stage is a
 steady flow; true: each stage evolves over its time, stage_time's, from
 the head at the end of the stage before), ``initial``, the field it
 starts from ("steady", the steady flow of the conditions of the first
-stage, the default; or "pressure_head", a uniform
-``initial_pressure_head`` in m), ``time_steps`` of a stage (0: the
+stage, the default; "pressure_head", a uniform
+``initial_pressure_head`` in m; or "water_table", the head of the water
+table ``initial_surface``, which must cover the flow), ``time_steps`` of a stage (0: the
 core's automatic number) and ``step_iterations``, the Picard passes of
-a time step (30). Every material of a transient needs its retention and
-its mv (hydraulic_property_set). Without arguments it changes nothing
+a time step (30). Every material of a transient needs its mv, and its
+retention unless it stays saturated (hydraulic_property_set). Without arguments it changes nothing
 and returns them.
 
 | Argumento | Tipo | Por defecto |
@@ -2645,6 +2682,7 @@ and returns them.
 | `initial_pressure_head` | `float o None` | `None` |
 | `time_steps` | `int o None` | `None` |
 | `step_iterations` | `int o None` | `None` |
+| `initial_surface` | `str o None` | `None` |
 
 ### `hydraulic_property_set` (edita)
 
@@ -2661,8 +2699,11 @@ read. The retention of van Genuchten (1980; spec 018), for a transient
 flow or a chi: wc_sat (theta_s), wc_res (theta_r), and wc_alpha (1/m)
 and wc_n of its own when the function is not "van_genuchten" (with it,
 vg_alpha, vg_n and vg_m are the retention's); mv (1/kPa), the
-coefficient of volume compressibility of a transient (Ss = gamma_w mv).
-None of them has a default. ``clear``: the material has no hydraulic
+coefficient of volume compressibility of a transient (Ss = gamma_w mv),
+or ``mv_source`` "elasticity", which takes it from the material: 1/E_oed
++ n/K_w (spec 041, D5; refused when its stiffness changes with the stress
+or the depth; "given" by default). None of them has a default; without the
+retention a material of a transient must stay saturated. ``clear``: the material has no hydraulic
 property any more.
 
 | Argumento | Tipo | Por defecto |
@@ -2691,6 +2732,7 @@ property any more.
 | `wc_n` | `float o None` | `None` |
 | `mv` | `float o None` | `None` |
 | `clear` | `bool` | `False` |
+| `mv_source` | `str o None` | `None` |
 
 ### `hydraulic_set` (edita)
 

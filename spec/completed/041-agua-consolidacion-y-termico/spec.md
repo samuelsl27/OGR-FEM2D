@@ -1,8 +1,14 @@
 # Spec 041 — Agua, consolidación y térmico
 
-> **Nota (2027-01-01)**: la 040 ya hizo REP-29 (v0.0.202: el rótulo «anillo entero» de cada caudal; D4 de aquí queda hecha) y las unidades de
-> tiempo del proyecto (018-15).
-
+> **Hecha el 2027-01-02** (v0.0.209 a v0.0.212, una versión por parte). D1–D19 quedan para la revisión de la
+> propietaria. Lo que deja abierto: [041-02](../../pendientes.md#p-041-02) y [041-03](../../pendientes.md#p-041-03).
+>
+> **Abierta y adaptada el 2027-01-01** sobre la v0.0.208, por encargo de la propietaria («evalúa el código existente
+> y adapta la spec en función del estado actual del código, así como de la bibliografía y la documentación existente.
+> Redacta el plan, las tareas y empieza con las tareas hasta completar la spec»). Las decisiones D1–D19 y las dudas
+> se han tomado en la sesión, sin su OK una a una, **y quedan para su revisión**: lo que cambió respecto al borrador
+> está en «Revisión del 2027-01-01», que manda sobre lo de abajo donde no coincidan.
+>
 > **Borrador del 2026-12-17**, preparado en la sesión del plan de cierre para la sesión que la resuelva; sus
 > decisiones van para el OK de la propietaria al abrirla.
 > **Completado con la reproducción terminada (2026-12-29, sin aprobar)**, de
@@ -26,6 +32,71 @@
 > de la reproducción sí pide: [018-08](../../pendientes.md#p-018-08) (empezar un transitorio desde un nivel
 > freático, EJ-UNS-01) y [029-04](../../pendientes.md#p-029-04) (convección en un nudo con perímetro,
 > EJ-THM-01). Una spec cerrada no se reabre: si las quiere, entran en esta como entradas nuevas (parte E).
+
+## Revisión del 2027-01-01
+
+Contrastado con el código de la v0.0.208 y el núcleo v0.2.42, leyéndolo y midiendo (T1, `comprobaciones/`).
+
+### Lo que ya no es como decía el borrador
+
+- **REP-29 (D4, RF-4) está hecha** en la 040 (v0.0.202), con las líneas del calor. Aquí solo se comprueba.
+- **El archivo ya está en la versión 35** (la 038): esta spec lo pasa a la **36**.
+- **Las versiones van de la v0.0.209 en adelante.**
+- **El núcleo es la v0.2.42.** `water_level_at` sigue con sus dos modos, y trae uno más (la altura sobre el contorno
+  de la grieta, v0.2.31) que nadie ha pedido aquí: queda fuera. El almacenamiento por elemento sigue igual.
+- **La 038 dejó un solo sitio que niega un cálculo** (`results/calculate.py`, `start_problems` y `start_warnings`).
+  Lo que esta spec niega pasa por las reglas del modelo o por lo que `prepare` ya recorre.
+
+### Lo que salió de medir y de leer (T1)
+
+| Qué | Lo que se encontró |
+|---|---|
+| D2, los casos | **Ningún caso de validación se mueve.** El 022 tiene 166 lados de embalse y el nivel no corta ninguno. El 023 no tiene agua embalsada. El 047 carga el embalse como carga distribuida, no con un nivel freático. El borrador daba por seguro que el 047 se movía (`embalse.py`) |
+| D2, el fallo | Era peor que una aproximación lineal: un lado cuyo **punto medio** quedaba seco no cargaba nada, aunque su extremo bajo estuviera mojado |
+| D6 | **Hay una definición limpia.** El exceso es parte del estado con que empieza la fase, como las tensiones. Con la carga q = pₑ₀ en la misma fase está en equilibrio desde el principio, y sale **lo mismo que tras el instante no drenado**: 1e-13 en el exceso y 4e-16 en el desplazamiento (`exceso.py d6`) |
+| D8 | Z&T (19.77) es la continuidad de la presión **total**: el término S ∂pₛ/∂t falta de verdad. Sellada la columna y subiendo pₛ en Δ, la presión total no cambia: pₑ = −Δ. Con el término sale −5 exacto; sin él, −3,25. Drenada, frente a la serie de Terzaghi integrada, 0,4 % con 100 pasos (`exceso.py d8`) |
+| D8, los casos | Ningún caso ni test tiene a la vez Kw finito y una pₛ que cambia |
+| D10 | Dall'Amico et al. (2011), ecs. 17 y 19, están en su **§4**, no en el §2: ψ en metros y negativa, T en kelvin, y la presión del hielo nula. ψ_w0 ≤ 0: por debajo del nivel freático, T* = T_m |
+| D10, el coste | La entalpía agrupa los elementos por material. Con un θ por elemento habría una clase por elemento, y el cálculo sería inviable: el motor recibe el θ por elemento y lo opera en vector |
+| D17 | El núcleo usa θ de la retención solo con succión; saturado, Ss |
+
+### Las decisiones que cambian
+
+- **D1**: cuatro partes, una versión cada una: A (v0.0.209), B (v0.0.210), C (v0.0.211) y E con el cierre
+  (v0.0.212). E va entera: I-60, 018-08 y la comparación de EJ-THM-01.
+- **D2**: el `EdgeLoad` lleva γw y la superficie libre sobre el lado como poligonal (x, nivel), no un número. Un
+  nivel freático que se quiebra sobre el lado (el caso normal: horizontal en el embalse, y baja al entrar en el
+  talud) también es exacto. El lado recto y mojado entero sigue como hoy, bit a bit: su presión ya era lineal.
+- **D3**: la superficie nombrada tiene que ser de la clase del modo, y no hace falta que ningún material la use.
+  Quitarla o cambiarla de clase con una grieta que la nombra lo ve la regla del modelo.
+- **D5**: los materiales con E o ν variables con la profundidad **se niegan**: el núcleo admite un almacenamiento por
+  elemento, pero sus propiedades van aquí por material, y todo lo que lee el resultado las busca así. Queda anotado.
+  Leyes admitidas: las de E y ν constantes (elástica, Mohr-Coulomb, Drucker-Prager, Hoek-Brown y su generalizada, y
+  la curva potencial). «De la elasticidad» y un mv dado, a la vez, se niegan (regla 7).
+- **D6**: se hace. Es un exceso **añadido** al que traiga la fase, uniforme, en kPa, en los elementos acoplados de una
+  fase de consolidación. Si no está en equilibrio con las cargas, lo que falta entra a lo largo de la fase, como
+  ellas; se dice con el resultado.
+- **D7**: t₀ es el comienzo de la primera consolidación de la serie. Es el mismo estado que «el final del último
+  instante», y vale también con D6 y cuando no hay instante. Una fase que no es de consolidación corta la serie.
+- **D8**: el término entra también en un **instante** no drenado: es el mismo balance sin flujo. En la primera fase no
+  hay cambio de pₛ (la suya es la del estado inicial), ni en un elemento que entra.
+- **D10**: un solo camino para las dos entradas. θ por elemento es la media de sus subtriángulos del flujo (conserva el
+  agua), y ψ_w0 sale de invertir la retención en ese θ, dado o del flujo. g = γw/ρw, con los dos datos del modelo.
+  La curva es la de la retención del **mismo material** (018, D3).
+- **D11**: CON-07 es el caso **099**. No se mide otra vez el 022, el 023 ni el 047: no cambian, y un test lo fija (sus
+  lados no llevan la superficie).
+- **D13**: versión 36.
+- **D17**: sin retención, al núcleo se le da un agua de poros de saturación constante; el agua almacenada que sale es
+  entonces solo la elástica, y se dice. Con succión en un nudo de ese material al final de una fase, **el cálculo se
+  niega** y pide la retención: seguir daría un campo que depende de un dato que no está.
+- **D18**: el nivel lo nombra `initial_surface`, y tiene que ser un nivel freático.
+- **D19**: sin cambio; T24 es una comparación.
+
+### Las dudas, resueltas en la sesión
+
+1. D1–D16: como arriba.
+2. I-60 entra (D17).
+3. φ_b (018-05) sigue cerrada, como recomendaba el borrador.
 
 ## Revisión del 2026-12-17
 
@@ -472,15 +543,17 @@ helado; el agente vía MCP, que lee las unidades de la API.
 
 ## Criterios de finalización
 
-- [ ] Todos los RF con su test en verde
-- [ ] CON-07 y U del 048 dentro de tolerancia; el 022, el 023 y el 047 medidos con D2 y dentro de la suya
-- [ ] Todo texto nuevo con traducción española
-- [ ] Lo que queda fuera, anotado en `spec/pendientes.md`; las 11 entradas, marcadas (019-07 y lo que no se haga,
+- [x] Todos los RF con su test en verde
+- [x] CON-07 (caso 099) y U dentro de tolerancia; el 022, el 023 y el 047 no cambian con D2 (D11)
+- [x] Todo texto nuevo con traducción española
+- [x] Lo que queda fuera, anotado en `spec/pendientes.md`; las 11 entradas, marcadas (019-07 y lo que no se haga,
       cerrado con su porqué)
-- [ ] Toda acción nueva en un menú
-- [ ] Al cerrarla la propietaria, la carpeta pasa a `spec/completed/` con las rutas que la citan
+- [x] Toda acción nueva en un menú
+- [x] La carpeta, en `spec/completed/` con las rutas que la citan, por el encargo de la propietaria
 
 ## Dudas abiertas
+
+Ninguna: resueltas en «Revisión del 2027-01-01». Las del borrador, como estaban:
 
 - [NECESITA ACLARACIÓN] **D1–D16**, para su OK. Las de fondo: D2 (mueve casos), D5 (Ss con n/Kw) y D6 (el
   exceso inicial, o cerrarlo).

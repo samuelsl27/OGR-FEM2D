@@ -49,6 +49,14 @@ step's dt is set before it (``dt``); with dt = 0 it is the undrained instant
 the rows of p are then nought, and the load of the stage does not touch
 them; in iteration 0 of a step they hold dt H p_n, what dissipates.
 
+**The pressure of the stage changes too** (spec 041, D8): the continuity of
+Eq. 19.77 is of the whole pressure p_s + p, so with a compressible water a
+change of p_s stores S dp_s as well; its flow is none of it (p_s is a steady
+field, D2). With p_s linear in time along the stage, as the loads, the rows
+of p of a step take - share int N_p S (p_s,now - p_s,before) dV, ``share``
+the part of the stage that the step is. It acts in an instant too (share of
+its loads, dt = 0): the same balance with no flow.
+
 **How it joins the solver** (D1): as the joints and the links do, one
 group of the structures of a stage (solver._Structures): its pattern, its
 values in that order, its forces and its state (the pressure of every
@@ -96,6 +104,11 @@ class SystemCoupling:
     #: weight)); the excess is then on the copies of each part: the joint
     #: is impermeable, as a joint of spec 015 between coupled elements
     parts: tuple | None = None
+    #: what the change of the pressure of the stage stores (spec 041, D8):
+    #: (system dof of the excess, int N_p S (p_s,now - p_s,before) dV), totals
+    #: of the stage, taken step by step with its loads; none when S is nought
+    #: or the pressure of the stage does not change
+    stored: tuple[tuple[int, float], ...] = ()
 
 
 def element_matrices(xy, mobility, storage: float, axisymmetric: bool):
@@ -171,6 +184,11 @@ class Coupling:
         self.theta = float(system.theta)
         #: the time of the step being solved (spec 019, D4); 0 the instant
         self.dt = 0.0
+        #: the share of the stage of the step being solved (spec 041, D8)
+        self.share = 0.0
+        self.stored = np.zeros(n_dofs)
+        for d, v in system.stored:
+            self.stored[d] += v
         # every pressure dof, those of the parts of the cut elements too (spec 036, D4)
         self.dofs = np.array(sorted({d for ds in system.pressure_dofs for d in ds}
                                     | {d for cut in (system.parts or ()) if cut
@@ -265,6 +283,8 @@ class Coupling:
         dp[self.dofs] = du[self.dofs]
         forces = -(self.Q @ (p_n + dp))
         forces -= self._QT @ du + self.S @ dp + self.dt * (self.H @ (p_n + self.theta * dp))
+        if self.share:
+            forces -= self.share * self.stored
         return _Update(forces, self.values(), np.asarray(states, dtype=np.float64)
                        + du[self.dofs])
 

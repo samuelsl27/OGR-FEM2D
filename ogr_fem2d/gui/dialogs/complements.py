@@ -11,7 +11,9 @@ The dialogs of the complements of the slope analysis (spec 020, D17).
   totals by stage: a stage left at 0 has none.
 * ``CrackWaterDialog`` (Boundaries > Tension Crack Water...): the tension
   cracks of the model, each with its water (dry, filled, a percentage,
-  below an elevation, to a depth: the core's modes, D3); a row changed
+  below an elevation, to a depth, and up to a water table or a piezometric
+  line, which its last cell names: the core's modes, D3 and spec 041, D3); a
+  row changed
   calls ``tension_crack_set``.
 * ``VariationsDialog`` (the button of Define Materials): the variations
   with depth of a material, one row per parameter (E, c), with its
@@ -125,7 +127,9 @@ class SeismicDialog(QDialog):
 CRACK_WATER_NAMES = ((md.CRACK_DRY, "Dry"), (md.CRACK_FILLED, "Filled"),
                      (md.CRACK_PERCENT, "Percentage filled"),
                      (md.CRACK_ELEVATION, "Filled below an elevation"),
-                     (md.CRACK_DEPTH, "Filled to a depth"))
+                     (md.CRACK_DEPTH, "Filled to a depth"),
+                     (md.CRACK_WATER_TABLE, "Up to a water table"),
+                     (md.CRACK_PIEZOMETRIC, "Up to a piezometric line"))
 
 
 class CrackWaterDialog(QDialog):
@@ -146,14 +150,14 @@ class CrackWaterDialog(QDialog):
             "cracks are expected, behind the crest.")))
         self.lines = [b for b in m.boundaries if b.kind == md.TENSION_CRACK]
         given = {c.boundary: c for c in m.tension_cracks}
-        self.table = QTableWidget(len(self.lines), 5)
+        self.table = QTableWidget(len(self.lines), 6)
         length, unit = units.measure(m, "length")
         self.table.setHorizontalHeaderLabels([tr("Crack"), tr("Water"), tr("Percentage"),
                                               f"{tr('Elevation')} ({unit})",
-                                              f"{tr('Depth')} ({unit})"])
+                                              f"{tr('Depth')} ({unit})", tr("Water surface")])
         self.cells = KeptCells(self.table)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.modes = []
+        self.modes, self.surfaces = [], []
         for k, b in enumerate(self.lines):
             c = given.get(b.id, md.TensionCrack(b.id))
             self.table.setItem(k, 0, fixed_item(b.name or b.id))
@@ -166,6 +170,10 @@ class CrackWaterDialog(QDialog):
             self.table.setItem(k, 2, QTableWidgetItem(units.number(c.percent, "g")))
             self.cells.put(k, 3, c.elevation, length)
             self.cells.put(k, 4, c.depth, length)
+            surfaces = QComboBox()
+            self.table.setCellWidget(k, 5, surfaces)
+            self.surfaces.append(surfaces)
+            self._fill_surfaces(k, c.surface)
             box.currentIndexChanged.connect(self._show_modes)
         numbers_in(self.table, 2, 3, 4, needed=(2, 3, 4))
         self._show_modes()
@@ -177,12 +185,32 @@ class CrackWaterDialog(QDialog):
         self.error.setWordWrap(True)
         lay.addWidget(self.error)
         lay.addWidget(_buttons(self, self._accept))
-        fit(self, QSize(560, 280))
+        fit(self, QSize(700, 280))
+
+    def _fill_surfaces(self, k: int, chosen: Optional[str]) -> None:
+        """The water surfaces of the kind the water of crack ``k`` takes."""
+        kind, box = md.CRACK_SURFACE_KINDS.get(self.modes[k].currentData()), self.surfaces[k]
+        rows = [s for s in self.model.water_surfaces if s.kind == kind]
+        if [box.itemData(i) for i in range(box.count())] != [s.id for s in rows]:
+            box.clear()
+            for s in rows:
+                box.addItem(s.name or s.id, s.id)
+        if chosen is not None:
+            box.setCurrentIndex(max(box.findData(chosen), 0))
+        box.setEnabled(bool(rows))
+        if kind is None:
+            box.setToolTip(tr("Only with the water of a crack up to a water table or a "
+                              "piezometric line."))
+        else:
+            box.setToolTip("" if rows else tr("The model has no water surface of that kind: "
+                                              "Groundwater > Add Water Table or Add "
+                                              "Piezometric Line."))
 
     def _show_modes(self, *_a) -> None:
         """Only the cell the water of each crack reads can be written (D13)."""
         for k, box in enumerate(self.modes):
             mode = box.currentData()
+            self._fill_surfaces(k, None)
             for col, key in ((2, md.CRACK_PERCENT), (3, md.CRACK_ELEVATION),
                              (4, md.CRACK_DEPTH)):
                 item, on = self.table.item(k, col), mode == key
@@ -206,8 +234,10 @@ class CrackWaterDialog(QDialog):
                 call["elevation"] = self.cells.read(k, 3, empty=False)
             elif mode == md.CRACK_DEPTH:
                 call["depth"] = self.cells.read(k, 4, empty=False)
+            elif mode in md.CRACK_SURFACE_KINDS:
+                call["surface"] = self.surfaces[k].currentData()
             now = md.TensionCrack(b.id, mode, call.get("percent", 100.0), call.get("elevation"),
-                                  call.get("depth"))
+                                  call.get("depth"), call.get("surface"))
             if now != given.get(b.id, md.TensionCrack(b.id)):
                 out.append(call)
         return out

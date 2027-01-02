@@ -127,7 +127,8 @@ def _each_stage_table(m: md.Model, change, copied=None) -> md.Model:
     dynamics = replace(d, loads=tuple(replace(x, active=change(x.active)) for x in d.loads),
                        boundaries=tuple(replace(x, active=change(x.active))
                                         for x in d.boundaries))
-    heat = tuple(replace(c, active=change(c.active), values=change(c.values))
+    heat = tuple(replace(c, active=change(c.active), values=change(c.values),
+                         end_values=change(c.end_values) if c.end_values else ())
                  for c in m.thermal_conditions)                      # spec 029
     return replace(m, dynamics=dynamics, assignments=assignments, conditions=conditions,
                    loads=loads,
@@ -170,7 +171,7 @@ def _deleted(m: md.Model, stage_id: str) -> md.Model:
 
 
 #: what a row of ``edit_table`` may say of its stage
-TABLE_VALUES = ("name", "time", "consolidation", "dynamic")
+TABLE_VALUES = ("name", "time", "consolidation", "dynamic", "initial_excess")
 
 
 def edit_table(m: md.Model, edits: list[tuple[str, int]], rows: list[dict],
@@ -214,11 +215,18 @@ def set_stage_time(m: md.Model, stage_id: str, time: float | None) -> md.Model:
     return md.refuse_new_problems(m, replace(m, stages=stages))
 
 
-def set_stage_consolidation(m: md.Model, stage_id: str, consolidation: bool) -> md.Model:
+def set_stage_consolidation(m: md.Model, stage_id: str, consolidation: bool,
+                            initial_excess: float | None = None) -> md.Model:
     """Whether a stage is a consolidation (spec 019, D5): it lasts from the
-    time of the stage before to its own."""
+    time of the stage before to its own; and the excess (kPa) added to the
+    coupled ground at its start (spec 041, D6; None: as it is). A stage that
+    is not one has none."""
     k = m.stage_index(stage_id)
-    stages = m.stages[:k] + (replace(m.stages[k], consolidation=bool(consolidation)),) \
+    flag = bool(consolidation)
+    excess = m.stages[k].initial_excess if initial_excess is None else float(initial_excess)
+    if not flag and initial_excess is None:
+        excess = 0.0
+    stages = m.stages[:k] + (replace(m.stages[k], consolidation=flag, initial_excess=excess),) \
         + m.stages[k + 1:]
     return md.refuse_new_problems(m, replace(m, stages=stages))
 

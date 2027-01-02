@@ -47,7 +47,10 @@ and 33 (spec 034, D12) ``advection`` in the thermal settings (``without_33``), a
 (spec 035, D24) ``static``, ``grids`` and ``climates`` in the thermal settings, the new keys
 of a thermal condition, ``grid`` in the thermal property of every material and ``insulation``
 and ``conductance`` in every joint property (``without_34``), and 35 (spec 038, D15)
-``integration`` in the mesh settings (``without_35``).
+``integration`` in the mesh settings (``without_35``), and 36 (spec 041, D13) ``surface`` in
+the water of a crack, ``mv_source`` in every hydraulic property, ``initial_excess`` in every
+stage, ``end_values`` in a thermal condition, ``content_source`` in ``freezing`` and
+``initial_surface`` in the flow (``without_36``).
 
 Author: Samuel Sáez López
 """
@@ -68,8 +71,30 @@ SOLVER_6 = ("regularized", "regularized_kappa", "regularized_relaxations")
 GEOSYNTHETIC_11 = ("tensile_stiffness", "tensile_strength", "tensile_residual")
 
 
+def without_36(d: dict) -> dict:
+    """``d`` without what version 36 adds (spec 041, D13)."""
+    for c in d.get("tension_cracks", ()):
+        c.pop("surface", None)
+    for s in d.get("stages", ()):
+        s.pop("initial_excess", None)
+    if isinstance(d.get("flow"), dict):
+        d["flow"].pop("initial_surface", None)
+    for x in d.get("materials", ()):
+        if isinstance(x.get("hydraulic"), dict):
+            x["hydraulic"].pop("mv_source", None)
+        w = (x.get("thermal") or {}).get("freezing")
+        if isinstance(w, dict):
+            w.pop("content_source", None)
+    if isinstance(d.get("thermal"), dict):
+        for c in d["thermal"].get("conditions", ()):
+            c.pop("end_values", None)
+    return d
+
+
 def without_35(d: dict) -> dict:
-    """``d`` without what version 35 adds (spec 038, D15 and D29)."""
+    """``d`` without what version 35 adds (spec 038, D15 and D29), and what
+    came after."""
+    without_36(d)
     d["mesh_settings"].pop("integration", None)
     for a in d.get("assignments", ()):
         a.pop("materials_under", None)
@@ -235,7 +260,7 @@ def as_version_14(d: dict) -> dict:
 def as_version_13(d: dict) -> dict:
     """The content ``d`` of a file of version 15 or 14 (parsed), as version
     13 wrote it: the same dict, changed (spec 019, D15)."""
-    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35):
+    if d["format_version"] in (15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36):
         as_version_14(d)
     for s in d["stages"]:
         s.pop("consolidation")
@@ -263,7 +288,7 @@ def as_version_12(d: dict) -> dict:
             for key in ogr_file.RETENTION_KEYS:
                 x["hydraulic"].pop(key)
     for key in ogr_file.TRANSIENT_KEYS:
-        d["flow"].pop(key)
+        d["flow"].pop(key, None)
     d["format_version"] = 12
     return d
 
@@ -407,7 +432,7 @@ def lines_as_version_3(lines: list[str]) -> list[str]:
     add, and with its number: the lines version 3 wrote for the same model."""
     if any(f'  "format_version": {v},' in lines for v in (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                                                                     19, 20, 21, 22, 23, 24, 25,
-                                                                    26, 27, 28, 29, 30, 31, 32, 33, 34, 35)):
+                                                                    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36)):
         lines = lines_as_version_4(lines)
     start = lines.index('  "ssr": {')
     end = lines.index("  },", start)

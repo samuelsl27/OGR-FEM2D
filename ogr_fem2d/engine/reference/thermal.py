@@ -223,6 +223,9 @@ class ThermalSystem:
     #: ``waters`` (-1: none), and the constants of the water and of the ice
     water_of: np.ndarray | None = None
     waters: tuple[fz.Water, ...] = ()
+    #: the water content of each element, in place of that of its water (spec 041,
+    #: D10: that of the flow); NaN, or None for all: that of its water
+    content: np.ndarray | None = None
     constants: fz.Constants = fz.Constants()
     axisymmetric: bool = False
     fixed: tuple[Fixed, ...] = ()
@@ -240,6 +243,38 @@ class ThermalSystem:
     #: the sides of the surface energy balance and their climates (spec 035, D15)
     surfaces: tuple[SurfaceSide, ...] = ()
     climates: tuple[cl.Climate, ...] = ()
+
+    def contents(self) -> np.ndarray | None:
+        """The water content of every element (NaN without water), or None when
+        every one has that of its water (spec 041, D10)."""
+        if self.content is None or self.water_of is None:
+            return None
+        given = np.array([self.waters[w].content if w >= 0 else np.nan
+                          for w in np.asarray(self.water_of, dtype=int)], dtype=float)
+        own = np.asarray(self.content, dtype=float)
+        return np.where(np.isnan(own), given, own)
+
+    def water(self, e: int) -> fz.Water:
+        """The water of element ``e``, with its own content if it has one."""
+        water = self.waters[self.water_of[e]]
+        if self.content is not None and not math.isnan(self.content[e]):
+            water = water.at(float(self.content[e]))
+        return water
+
+    def _content_problems(self, n: int) -> list[str]:
+        own = np.asarray(self.content, dtype=float)
+        if own.shape != (n,) or self.water_of is None or np.shape(self.water_of) != (n,):
+            return ["content: one water content (or NaN) per element, of elements with water"]
+        out, said = [], set()
+        for e in np.flatnonzero(~np.isnan(own)):
+            w = int(self.water_of[e])
+            if w < 0:
+                return ["content: an element without water has no content of its own"]
+            for why in self.water(int(e)).problems():
+                if w not in said:
+                    said.add(w)
+                    out.append(f"element {int(e)}: {why}")
+        return out
 
     def problems(self) -> list[str]:
         out = []
@@ -269,6 +304,8 @@ class ThermalSystem:
             w = np.asarray(self.water_of)
             if w.shape != (n,) or np.any(w >= len(self.waters)) or np.any(w < -1):
                 out.append("water_of: one index of ``waters`` (or -1) per element")
+        if self.content is not None:
+            out += self._content_problems(n)
         for i, water in enumerate(self.waters):
             out += [f"water {i}: {why}" for why in water.problems()]
         if self.waters or self.velocity is not None:
@@ -445,6 +482,8 @@ class Assembly:
         self.water_of = (np.asarray(system.water_of, dtype=int) if system.water_of is not None
                          else np.full(len(system.elements), -1))
         self.has_water = bool(np.any(self.water_of >= 0))
+        #: the content of every element (spec 041, D10), or None: that of its water
+        self.content = system.contents()
         #: the waters whose conductivity is a law (D9)
         self.laws = [i for i, w in enumerate(system.waters) if w.law is not None
                      and np.any(self.water_of == i)]
@@ -527,6 +566,7 @@ class Assembly:
         out = csr_matrix((self.n, self.n))
         for kind in self.kinds:
             k1 = np.repeat(self.k1[kind.index][:, None], kind.factor.shape[1], axis=1)
+            own = None if self.content is None else self.content[kind.index][:, None]
             if (self.has_tables or self.has_laws) and temperature is not None:
                 at = np.einsum("gn,en->eg", kind.big_n, temperature[kind.conn])
                 for i, table in enumerate(self.system.tables):
@@ -536,8 +576,10 @@ class Assembly:
                 for i in self.laws:
                     rows = self.water_of[kind.index] == i
                     if np.any(rows):
-                        k1[rows] = self.system.waters[i].conductivity(at[rows],
-                                                                      self.system.constants)
+                        water = self.system.waters[i]
+                        if own is not None:
+                            water = water.at(own[rows])
+                        k1[rows] = water.conductivity(at[rows], self.system.constants)
             d = k1[..., None, None] * self.tensor[kind.index][:, None]           # (e, g, 2, 2)
             blocks = np.einsum("eg,egca,egcd,egdb->eab", kind.factor, kind.grad, d, kind.grad)
             out = out + _scatter(kind.conn, blocks, self.n)
@@ -844,7 +886,7 @@ def _least_conductivity(system: ThermalSystem, e: int) -> float:
     if system.table_of is not None and system.table_of[e] >= 0:
         k = min(p[1] for p in system.tables[system.table_of[e]])
     if system.water_of is not None and system.water_of[e] >= 0:
-        water = system.waters[system.water_of[e]]
+        water = system.water(e)
         if water.law is not None:
             cands = np.asarray(water.candidates(), dtype=float)
             temps = np.concatenate([cands, [cands.max() + 1.0, cands.min() - 10.0]])
@@ -1101,13 +1143,18 @@ class _Enthalpy:
     to a linear part, sum m_ie rho_c (T - T_ref). With them, T*_i (the
     maximum of the apparent capacity of the node, among the candidates of the
     curves of its materials) and the Jordan decomposition of Tubini et al.
-    (2021), Eqs. (18)-(19)."""
+    (2021), Eqs. (18)-(19). With a water content per element (spec 041,
+    D10) each node has the content of the water that the weights m_ie give it,
+    sum_e m_ie theta_e / sum_e m_ie: the water of the mesh, sum_i m_i theta_i,
+    is that of its elements, and the classes are still one per material."""
 
     def __init__(self, system: ThermalSystem, asm: "Assembly") -> None:
         self.c = system.constants
         n = asm.n
         self.linear = np.zeros(n)
         weights: dict[tuple[int, float], np.ndarray] = {}
+        masses: dict[tuple[int, float], np.ndarray] = {}         # the water of each node
+        seen: dict[tuple[int, float], set[float]] = {}
         capacity = np.asarray(system.capacity, dtype=float)
         for kind in asm.kinds:
             m = element_masses(system.nodes, kind.conn, np.ones(len(kind.index)),
@@ -1123,9 +1170,25 @@ class _Enthalpy:
                 rc = 0.0 if system.waters[w].components else float(capacity[kind.index[row]])
                 weights.setdefault((w, rc), np.zeros(n))
                 np.add.at(weights[(w, rc)], kind.conn[row], diag[row])
+                if asm.content is not None:
+                    masses.setdefault((w, rc), np.zeros(n))
+                    np.add.at(masses[(w, rc)], kind.conn[row], diag[row]
+                              * asm.content[kind.index[row]])
+                    seen.setdefault((w, rc), set()).add(float(asm.content[kind.index[row]]))
         #: (water, rho c, weights, the nodes where the weight is not 0)
-        self.classes = [(system.waters[w], rc, wt, np.flatnonzero(wt > 0.0))
-                        for (w, rc), wt in sorted(weights.items())]
+        self.classes = []
+        #: whether the content of the water of each class is one per node (spec 041)
+        self.varied = []
+        for key, wt in sorted(weights.items()):
+            w, rc = key
+            nodes, water = np.flatnonzero(wt > 0.0), system.waters[w]
+            varied = asm.content is not None and len(seen[key]) > 1
+            if varied:
+                water = water.at(masses[key][nodes] / wt[nodes])
+            elif asm.content is not None:
+                water = water.at(next(iter(seen[key])))
+            self.classes.append((water, rc, wt, nodes))
+            self.varied.append(varied)
         self.lowest = max((water.lowest(self.c) for water, *_ in self.classes),
                           default=-math.inf)
         self._star(n)
@@ -1140,6 +1203,9 @@ class _Enthalpy:
             signature.setdefault(tuple(c for c, s in enumerate(member) if i in s), []).append(i)
         for sig, nodes in signature.items():
             nodes = np.asarray(nodes)
+            if any(self.varied[c] for c in sig):
+                self._star_varied(sig, nodes)
+                continue
             cands = np.unique(np.concatenate([self.classes[c][0].candidates()
                                               for c in sig]))
             ca = np.repeat(self.linear[nodes][:, None], len(cands), axis=1)
@@ -1152,6 +1218,27 @@ class _Enthalpy:
         finite = np.isfinite(self.tstar)
         self.hstar = np.zeros(n)
         self.hstar[finite] = self.value(np.where(finite, self.tstar, 0.0))[finite]
+
+    def _star_varied(self, sig, nodes) -> None:
+        """``_star`` of the nodes whose water has a content of its own each
+        (spec 041, D10): the candidates are of each node."""
+        parts, waters = [], []
+        for c in sig:
+            water, _rc, _wt, own = self.classes[c]
+            if self.varied[c]:
+                water = water.at(water.content[np.searchsorted(own, nodes)])
+            cands = water.candidates()
+            parts.append(np.broadcast_to(cands, (len(nodes), cands.shape[-1])))
+            waters.append(water if not self.varied[c] else water.at(water.content[:, None]))
+        cands = np.sort(np.concatenate(parts, axis=1), axis=1)
+        ca = np.repeat(self.linear[nodes][:, None], cands.shape[1], axis=1)
+        for c, water in zip(sig, waters):
+            _w, rc, wt, _nd = self.classes[c]
+            ca = ca + wt[nodes][:, None] * water.apparent(cands, rc, self.c)
+        j = np.argmax(ca, axis=1)
+        at = np.arange(len(nodes))
+        self.tstar[nodes] = cands[at, j]
+        self.castar[nodes] = ca[at, j]
 
     def value(self, t: np.ndarray) -> np.ndarray:
         """H(T), one per node."""
@@ -1365,7 +1452,7 @@ def water_fields(system: ThermalSystem, temperature: np.ndarray):
         w = int(system.water_of[e])
         if w < 0:
             continue
-        water = system.waters[w]
+        water = system.water(e)
         shape = SHAPES[len(el)]
         at = float(np.dot(shape.shape_functions(*shape.local_of(*shape.CENTRE)),
                           temperature[list(el)]))
@@ -1397,7 +1484,7 @@ def element_fields(system: ThermalSystem, temperature: np.ndarray, tensors: bool
             at = float(np.dot(shape.shape_functions(*local), a))
             k1 = float(table_value(system.tables[system.table_of[e]], at))
         if system.water_of is not None and system.water_of[e] >= 0:
-            water = system.waters[system.water_of[e]]
+            water = system.water(e)
             if water.law is not None:
                 at = float(np.dot(shape.shape_functions(*local), a))
                 k1 = float(water.conductivity(at, system.constants))

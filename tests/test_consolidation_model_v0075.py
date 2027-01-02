@@ -84,7 +84,7 @@ class TestTheModel:
     def test_the_file_version_14(self):
         m = _soil(cs.column(theta=0.75), porosity=0.4, fluid_bulk=2.2e6)
         d = ogr_file.to_dict(m)
-        assert d["format_version"] == 35
+        assert d["format_version"] == 36
         back = ogr_file.from_dict(d)
         assert back.materials[0].drainage == md.UNDRAINED
         assert (back.materials[0].porosity, back.materials[0].fluid_bulk) == (0.4, 2.2e6)
@@ -192,8 +192,9 @@ class TestTheResults:
             nodes0, points0 = r.excess(0)
             assert np.allclose(nodes0, cs.Q, atol=1e-10)            # the instant: q
             assert r.consolidation(0)["duration"] == 0.0
-            assert r.consolidation(1) == {"duration": 20.0, "theta": 1.0,
-                                          "coupled": len(m.mesh.elements)}
+            got = r.consolidation(1)                    # and its degree (spec 041, D7)
+            assert {k: got[k] for k in ("duration", "theta", "coupled")} == {
+                "duration": 20.0, "theta": 1.0, "coupled": len(m.mesh.elements)}
             nodes1, points1 = r.excess(1)
             assert 0.0 < np.nanmax(points1) < cs.Q
             # no water of the stage: the pore pressure is the excess
@@ -259,7 +260,8 @@ class TestTheReport:
             opened = calc.open_results(path, m)
             sections = {s.key: s for s in info.report(m, opened)}
             rows = sections["consolidation"].rows
-            assert len(rows) == 2 + 2                       # two stages, two results
+            # two stages, two results and the degree of the second (spec 041, D7)
+            assert len(rows) == 2 + 2 + 1
             plain = replace(m, materials=(replace(m.materials[0], drainage=md.DRAINED),),
                             stages=tuple(replace(s, consolidation=False, time=None)
                                          for s in m.stages))

@@ -26,7 +26,8 @@ opcionales: un archivo sin ellos se lee como antes, y no cambian `format_version
 **Desde la v0.0.75 una fase de un modelo acoplado a su agua lleva su exceso** (spec 019, D11):
 `excess_nodes` (por nudo), `excess_pressure` (por punto, NaN en los inactivos) y `coupled` (0/1 por
 elemento), con los atributos `duration` (s) y `theta`; su `pore_pressure` es entonces la presión
-**total** (la de la fase más el exceso). `Results.excess` y `Results.consolidation` los leen; sin
+**total** (la de la fase más el exceso). Desde la v0.0.210, el atributo `excess_volume` (dos f8): la integral del
+exceso en los elementos acoplados al principio y al final de la fase (spec 041, D7). `Results.excess` y `Results.consolidation` los leen; sin
 ellos, None. La magnitud `excess_pore_pressure` sale de ahí.
 
 **Desde la v0.0.32 una fase con agua lleva su presión intersticial** (spec 010, D12), `pore_pressure`:

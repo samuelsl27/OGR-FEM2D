@@ -60,7 +60,15 @@ writes them (the shortest text that reads back to the same number).
   the stages, theta, the drainage, n and Kw of the materials are in when the
   model couples its pore water (a consolidation or an undrained material),
   with the times of the stages, the conditions of the flow (they drain) and
-  the hydraulic properties (their permeability); out otherwise. The results of spec 005 will carry it (ADR-0003).
+  the hydraulic properties (their permeability); out otherwise. Of spec 041
+  (D13), each in only where it is used (a model without them keeps its
+  fingerprint): the surface of a crack and the one a transient starts from, by
+  their place; the source of mv with a transient, and with it the porosity and
+  Kw of the material; the initial excess of the stages, with the coupling; the
+  values of a temperature at the end of its span; the source of the water
+  content that freezes, and with it or with the curve of the retention, the
+  retention of the material and gamma_w. The results of spec 005 will carry
+  it (ADR-0003).
 * ``document_fingerprint``: everything in the file but ``written_by``, which
   is who wrote it, not what it holds.
 * ``digest``: the fingerprint of any value made of dataclasses, tuples,
@@ -74,6 +82,7 @@ import dataclasses
 import hashlib
 import json
 
+from . import model as md
 
 _ATOMS = (int, float, str, bool, type(None))
 
@@ -246,6 +255,8 @@ def _by_place(d: dict) -> dict:
         c.pop("name")
         c["span"] = span(c["span"])
         c["active"], c["values"] = per_stage(c["active"]), per_stage(c["values"])
+        if "end_values" in c:
+            c["end_values"] = per_stage(c["end_values"])
     for c in d.get("flow_conditions", ()):
         c.pop("name")
         c["span"] = span(c["span"])
@@ -258,6 +269,11 @@ def _by_place(d: dict) -> dict:
         x["installed"], x["head_loads"] = per_stage(x["installed"]), per_stage(x["head_loads"])
     for c in d.get("tension_cracks", ()):
         c["boundary"] = boundary.get(c["boundary"], c["boundary"])        # spec 020
+        if "surface" in c:
+            c["surface"] = surface.get(c["surface"], c["surface"])        # spec 041, D3
+    if "initial_surface" in d.get("flow", {}):                            # spec 041, D18
+        s = d["flow"]["initial_surface"]
+        d["flow"]["initial_surface"] = surface.get(s, s)
     for x in d["materials"]:                                            # spec 025
         for f in x.get("families", ()):
             f["property"] = joint_prop.get(f["property"], f["property"])
@@ -330,6 +346,9 @@ def model_fingerprint(m) -> str:
         kept = {key: water.pop(key, None) for key in ogr_file.UNDRAINED_KEYS}
         if coupling:
             water.update({k: v for k, v in kept.items() if v is not None})
+    excess = [s.pop("initial_excess", 0.0) for s in d["stages"]]       # spec 041, D6
+    if coupling and any(excess):
+        d["stage_excess"] = excess
     if coupling:
         d["stage_consolidation"] = consolidation
         d["solver"]["theta"] = theta
@@ -375,6 +394,9 @@ def model_fingerprint(m) -> str:
                 **{k: getattr(f, k) for k in ogr_file.FUNCTION_NUMBERS}}
         if heat["transient"]:
             heat["stage_times"] = [s.get("time") for s in d["stages"]]
+        for c in heat["conditions"]:
+            if c.get("end_values") is None:
+                c.pop("end_values", None)                            # spec 041, D9
         d["thermal"] = heat
     else:
         for x in d["materials"]:
@@ -401,6 +423,19 @@ def model_fingerprint(m) -> str:
                 x["thermal"].pop("freezing", None)
             else:
                 freezes = True
+    # spec 041 (D10): what the water that freezes reads of the hydraulic property
+    for x, mat in zip(d["materials"], m.materials):
+        w = (x.get("thermal") or {}).get("freezing")
+        if w is None:
+            continue
+        flowing = w["content_source"] != md.CONTENT_GIVEN
+        if not flowing:
+            w.pop("content_source")
+        if flowing or w["curve"] == "retention":
+            h = mat.hydraulic
+            w["retention"] = None if h is None else [
+                h.model, h.wc_sat, h.wc_res, h.wc_alpha, h.wc_n, h.vg_alpha, h.vg_n, h.vg_m]
+            w["gamma_w"] = m.water.gamma_w
     # spec 034 (D12): the advection, in only when it is on, and with it rho_w and c_w
     carries = "thermal" in d and bool(d["thermal"].pop("advection", False))
     if carries:
@@ -431,7 +466,9 @@ def model_fingerprint(m) -> str:
     elif "flow" in d:
         for key in ogr_file.TRANSIENT_KEYS:
             d["flow"].pop(key, None)
-    for x in d["materials"]:
+    if "flow" in d and d["flow"].get("initial_surface") is None:
+        d["flow"].pop("initial_surface", None)                       # spec 041, D18
+    for k, x in enumerate(d["materials"]):
         water = x["water"]
         chi = water.pop("chi", "none")
         if chi != "none":
@@ -441,6 +478,11 @@ def model_fingerprint(m) -> str:
             water["chi_se"] = se
         h = x.get("hydraulic")
         if h is not None:
+            # spec 041 (D5): mv from the elasticity, and what it reads
+            if h.pop("mv_source", md.MV_GIVEN) != md.MV_GIVEN and transient:
+                h["mv_source"] = md.MV_ELASTICITY
+                mat = m.materials[k]
+                water["mv_water"] = [mat.porosity, mat.fluid_bulk]
             for key in ogr_file.RETENTION_KEYS:
                 value = h.pop(key, None)
                 wanted = transient if key == "mv" else (transient or chi != "none")
@@ -455,6 +497,9 @@ def model_fingerprint(m) -> str:
     for x in d["materials"]:
         if not x.get("variations"):
             x.pop("variations", None)
+    for c in d.get("tension_cracks", ()):
+        if c.get("surface") is None:
+            c.pop("surface", None)                                   # spec 041, D3
     if not d.get("tension_cracks"):
         d.pop("tension_cracks", None)
     # spec 027 (D17): the probabilistic analysis, in only when it is active,

@@ -240,12 +240,19 @@ class EdgeLoad:
     global frame (x, y) or, with ``normal=True``, as (normal, tangential):
     normal positive outward from the element, which is a pull (tension
     positive), tangential positive from the first corner to the second.
-    Uniform: start == end; triangular: one of them zero."""
+    Uniform: start == end; triangular: one of them zero.
+
+    ``water`` (spec 041, D2), if given, adds the hydrostatic pressure of a
+    free surface, gamma_w max(0, level(x) - y) at every point of the side:
+    (gamma_w, ((x, level), ...)), x rising, the level linear between the
+    points and that of its end beyond them. The engine integrates it
+    exactly, also where the surface crosses the side."""
     element: int
     side: int
     start: tuple[float, float]
     end: tuple[float, float]
     normal: bool = False
+    water: tuple[float, tuple[tuple[float, float], ...]] | None = None
 
 
 @dataclass(frozen=True)
@@ -492,6 +499,11 @@ class Stage:
     duration: float = 0.0
     drained: tuple[int, ...] = ()
     theta: float = 1.0
+    #: the excess (pressure) added to that of every coupled element when a
+    #: stage that lasts starts (spec 041, D6): part of the state it starts
+    #: from, as the stresses. What it leaves out of balance with the loads of
+    #: the stage goes in along the stage, as they do
+    initial_excess: float = 0.0
     #: the pseudo-static coefficients of the stage (spec 020, D5-D7), totals
     #: like the loads: (kh, kv), x to the right and y up; the body force of
     #: a point of the ground is gamma (kh, kv - 1) with the unit weight the
@@ -1073,6 +1085,12 @@ def _coupling_stage_problems(m: EngineModel, i: int, s: Stage, add) -> None:
     if not (_finite(s.theta) and 0.5 <= s.theta <= 1.0):
         add("coupling", "theta", f"theta {s.theta!r} is not in [1/2, 1] (Zienkiewicz and "
                                  "Taylor 2000, Eq. 19.89)")
+    if not _finite(s.initial_excess):
+        add("coupling", "initial excess", f"{s.initial_excess!r} is not a finite number")
+        return
+    if s.initial_excess and not s.duration > 0.0:
+        add("coupling", "initial excess", "only a stage that lasts (a consolidation) starts from "
+                                          "an excess given (spec 041, D6)")
     for n in s.drained:
         if not (isinstance(n, int) and 0 <= n < len(m.nodes)):
             add("coupling", f"drained node {n!r}", "the node does not exist")
@@ -1874,6 +1892,14 @@ def _stage_problems(m: EngineModel, i: int, s: Stage) -> list[Problem]:
                 f"side {q.side!r} is not " + ", ".join(map(str, sides[:-1])) + f" or {sides[-1]}")
         if not (len(q.start) == 2 and len(q.end) == 2 and _finite(*q.start, *q.end)):
             add("finite", f"edge load on element {q.element}", "traction not two finite numbers")
+        if q.water is not None:
+            gamma_w, surface = q.water
+            if not (_finite(gamma_w) and gamma_w >= 0.0 and surface
+                    and all(len(p) == 2 and _finite(*p) for p in surface)
+                    and all(a[0] < b[0] for a, b in zip(surface, surface[1:]))):
+                add("water", f"edge load on element {q.element}",
+                    "the water over a side is a unit weight, not negative, and a free surface of "
+                    "one or more points (x, level) with x rising (spec 041, D2)")
     return out
 
 

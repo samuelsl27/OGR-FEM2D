@@ -42,6 +42,13 @@ Sources (read on the page, spec 033, D2; the derivations are in its
   *GeoEdmonton 2018*, Eqs. (1)-(4): the frozen saturated conductivity with the
   unfrozen water, k_s^(1-n) k_i^(n-theta_u) k_w^theta_u.
 
+* Dall'Amico, M., Endrizzi, S., Gruber, S. and Rigon, R. (2011). A robust and
+  energy-conserving model of freezing variably-saturated soil. *The
+  Cryosphere* 5, 469-484 (spec 041, D10): the temperature T* below which the
+  water of a soil of suction head psi_w0 freezes, Eq. (17); its suction head at
+  a lower temperature, Eqs. (19) and (21); and the unfrozen water, the
+  retention of van Genuchten at it, Eq. (23) (p. 472-473).
+
 **The water** of a material (D10): its porosity n, its volumetric water
 content theta (water and ice, counted as water: 0 <= theta <= n) and its dry
 density rho_d (kg/m3). **The curve** gives f(T), the fraction of that water
@@ -56,7 +63,7 @@ Author: Samuel Sáez López
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -64,7 +71,11 @@ import numpy as np
 LINEAR, EXPONENTIAL, TABLE = "linear", "exponential", "table"
 #: Anderson and Tice's, of the specific surface (spec 033, D27)
 ANDERSON_TICE = "anderson_tice"
-CURVES = (LINEAR, EXPONENTIAL, TABLE, ANDERSON_TICE)
+#: that of the retention of the soil (spec 041, D10)
+RETENTION = "retention"
+CURVES = (LINEAR, EXPONENTIAL, TABLE, ANDERSON_TICE, RETENTION)
+#: the temperature at which free water freezes, in kelvin: 0 C
+KELVIN = 273.15
 #: the density of water of Côté and Konrad's Eq. (25) (D27)
 _RHO_W_AT = 1000.0
 #: the laws of the conductivity (D9)
@@ -110,6 +121,77 @@ class Constants:
         return out
 
 
+# ------------------------------------------------------------------ the retention
+@dataclass(frozen=True)
+class Retention:
+    """The retention of van Genuchten (1980) of a soil, and what turns a
+    temperature into a suction (spec 041, D10; Dall'Amico et al. 2011):
+    theta = theta_r + (theta_s - theta_r) [1 + (alpha h)^n]^-m, h >= 0 the
+    suction head (m), ``alpha`` in 1/m; the gravity g (m/s2) and the latent
+    heat L (J/kg). The water of a soil at the suction h0 freezes below
+
+        T* = T_m - g T_m h0 / L                    (Eq. 17)
+
+    and at T < T* its suction is h = h0 + L (T* - T) / (g T*), the
+    temperatures in kelvin (Eqs. 19, 21): the soil dries as it freezes, and
+    its unfrozen water is its retention there (Eq. 23)."""
+    theta_s: float
+    theta_r: float
+    alpha: float
+    n: float
+    m: float
+    gravity: float = 9.81
+    latent_heat: float = 333700.0
+
+    def problems(self) -> list[str]:
+        out = []
+        if not (_finite(self.theta_s, self.theta_r) and 0.0 <= self.theta_r < self.theta_s <= 1.0):
+            out.append(f"the retention: theta_r {self.theta_r!r} and theta_s {self.theta_s!r} are "
+                       "not 0 <= theta_r < theta_s <= 1")
+        if not (_finite(self.alpha) and self.alpha > 0.0):
+            out.append(f"the retention: alpha {self.alpha!r} is not > 0 (1/m)")
+        if not (_finite(self.n) and self.n > 1.0):
+            out.append(f"the retention: n {self.n!r} is not > 1")
+        if not (_finite(self.m) and 0.0 < self.m < 1.0):
+            out.append(f"the retention: m {self.m!r} is not in (0, 1)")
+        for name in ("gravity", "latent_heat"):
+            if not (_finite(getattr(self, name)) and getattr(self, name) > 0.0):
+                out.append(f"the retention: the {name} {getattr(self, name)!r} is not > 0")
+        return out
+
+    def content(self, h):
+        """theta(h), h >= 0 (at h < 0, theta_s)."""
+        x = self.alpha * np.maximum(np.asarray(h, dtype=float), 0.0)
+        return self.theta_r + (self.theta_s - self.theta_r) * (1.0 + x ** self.n) ** -self.m
+
+    def slope(self, h):
+        """dtheta/dh <= 0."""
+        x = self.alpha * np.maximum(np.asarray(h, dtype=float), 0.0)
+        return (-(self.theta_s - self.theta_r) * self.m * self.n * self.alpha
+                * x ** (self.n - 1.0) * (1.0 + x ** self.n) ** (-self.m - 1.0))
+
+    def suction(self, content):
+        """h of a water content in (theta_r, theta_s]: the inverse of
+        ``content``."""
+        se = (np.asarray(content, dtype=float) - self.theta_r) / (self.theta_s - self.theta_r)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            out = np.maximum(se ** (-1.0 / self.m) - 1.0, 0.0) ** (1.0 / self.n) / self.alpha
+        return np.where(se >= 1.0, 0.0, out)
+
+    def start(self, h0):
+        """T* (C) of the suction ``h0`` (Eq. 17)."""
+        return -self.gravity * KELVIN * np.asarray(h0, dtype=float) / self.latent_heat
+
+    def rate(self, h0):
+        """-dh/dT (m/C) below T*: L / (g T*), T* in kelvin (Eq. 19)."""
+        return self.latent_heat / (self.gravity * (KELVIN + self.start(h0)))
+
+    def steepest(self) -> float:
+        """The suction at which dtheta/dh is the greatest: (alpha h)^n = (n - 1)
+        / (m n + 1)."""
+        return ((self.n - 1.0) / (self.m * self.n + 1.0)) ** (1.0 / self.n) / self.alpha
+
+
 # ------------------------------------------------------------------ the curves
 @dataclass(frozen=True)
 class Curve:
@@ -127,6 +209,8 @@ class Curve:
     table: tuple[tuple[float, float], ...] = ()
     #: the specific surface of the solids (m2/g), of Anderson and Tice's curve (D27)
     surface: float | None = None
+    #: the retention of the soil, of the curve of that name (spec 041, D10)
+    retention: Retention | None = None
 
     def problems(self) -> list[str]:
         out = []
@@ -151,6 +235,14 @@ class Curve:
             if self.liquidus != 0.0 or self.residual != 0.0:
                 out.append("Anderson and Tice's curve has its liquidus at 0 C and no residual "
                            "fraction (Côté and Konrad 2005, Eq. 23; spec 033, D27)")
+        elif self.kind == RETENTION:
+            if not isinstance(self.retention, Retention):
+                out.append("the curve of the retention needs the retention of the soil")
+            else:
+                out += self.retention.problems()
+            if self.liquidus != 0.0 or self.residual != 0.0:
+                out.append("the curve of the retention has its liquidus and its residual water "
+                           "from it (spec 041, D10)")
         else:
             rows = self.table
             if len(rows) < 2 or any(not (isinstance(r, tuple) and len(r) == 2 and _finite(*r))
@@ -169,8 +261,8 @@ class Curve:
         """f(T), the unfrozen fraction of the water (Anderson and Tice's needs
         the water: ``Water.fraction``)."""
         t = np.asarray(t, dtype=float)
-        if self.kind == ANDERSON_TICE:
-            raise ValueError("Anderson and Tice's curve needs the water (Water.fraction)")
+        if self.kind in (ANDERSON_TICE, RETENTION):
+            raise ValueError(f"the curve {self.kind!r} needs the water (Water.fraction)")
         r, tf = self.residual, self.liquidus
         if self.kind == LINEAR:
             return np.clip(r + (1.0 - r) * (t - self.solidus) / (tf - self.solidus), r, 1.0)
@@ -183,8 +275,8 @@ class Curve:
     def slope(self, t):
         """df/dT (0 where f is flat; at a corner, the slope on its right)."""
         t = np.asarray(t, dtype=float)
-        if self.kind == ANDERSON_TICE:
-            raise ValueError("Anderson and Tice's curve needs the water (Water.slope)")
+        if self.kind in (ANDERSON_TICE, RETENTION):
+            raise ValueError(f"the curve {self.kind!r} needs the water (Water.slope)")
         r, tf = self.residual, self.liquidus
         if self.kind == LINEAR:
             inside = (t >= self.solidus) & (t < tf)
@@ -326,7 +418,9 @@ class Water:
     the latent heat on or off (D8), the heat of its solids c_s (J/kg/C) for the
     capacity by components (D7; None: the constant rho c of the material), and
     the law of its conductivity (D9; None: the constant or the table of spec
-    029)."""
+    029). ``content`` may be an array (``at``; spec 041, D10): the content of
+    each of the temperatures given to its functions, with which it
+    broadcasts; its ``problems`` are those of one number."""
     porosity: float
     content: float
     dry_density: float = 0.0
@@ -355,9 +449,19 @@ class Water:
         if self.curve.kind == ANDERSON_TICE and not (_finite(self.dry_density)
                                                      and self.dry_density > 0.0):
             out.append("Anderson and Tice's curve needs the dry density (kg/m3; spec 033, D27)")
+        if self.curve.kind == RETENTION and not out and not (
+                self.curve.retention.theta_r < self.content <= self.curve.retention.theta_s):
+            out.append(f"the water content {self.content!r} is not in (theta_r, theta_s] = "
+                       f"({self.curve.retention.theta_r!r}, {self.curve.retention.theta_s!r}] of "
+                       "the retention: no suction holds it (spec 041, D10)")
         if self.law is not None:
             out += self.law.problems(self)
         return out
+
+    def at(self, content) -> "Water":
+        """This water with another content: a number, or one per temperature
+        (spec 041, D10)."""
+        return replace(self, content=content)
 
     def _anderson_tice(self, t):
         """theta_u of Anderson and Tice below 0 C (Côté and Konrad 2005, Eqs.
@@ -371,43 +475,80 @@ class Water:
         theta_u = w * self.dry_density / (100.0 * _RHO_W_AT)
         return theta_u, theta_u * (-b) / np.where(t < 0.0, t, -1.0)
 
+    def _suction(self, t):
+        """(h0, h, rate): the suction of the water unfrozen, at ``t`` below T*
+        (h0 above it), and -dh/dT (spec 041, D10)."""
+        ret = self.curve.retention
+        h0 = ret.suction(self.content)
+        rate = ret.rate(h0)
+        return h0, h0 + rate * np.maximum(ret.start(h0) - t, 0.0), rate
+
     def fraction(self, t):
         """f(T), the unfrozen fraction of the water."""
-        if self.curve.kind != ANDERSON_TICE:
+        if self.curve.kind not in (ANDERSON_TICE, RETENTION):
             return self.curve.fraction(t)
         t = np.asarray(t, dtype=float)
-        if self.content <= 0.0:
-            return np.ones(t.shape)
+        if self.curve.kind == RETENTION:
+            h0, h, _rate = self._suction(t)
+            return np.where(h > h0, self.curve.retention.content(h) / self.content, 1.0)
+        theta = np.asarray(self.content, dtype=float)
         theta_u, _d = self._anderson_tice(t)
-        return np.where(t < 0.0, np.minimum(1.0, theta_u / self.content), 1.0)
+        safe = np.where(theta > 0.0, theta, 1.0)
+        return np.where((t < 0.0) & (theta > 0.0), np.minimum(1.0, theta_u / safe), 1.0)
 
     def slope(self, t):
         """df/dT."""
-        if self.curve.kind != ANDERSON_TICE:
+        if self.curve.kind not in (ANDERSON_TICE, RETENTION):
             return self.curve.slope(t)
         t = np.asarray(t, dtype=float)
-        if self.content <= 0.0:
-            return np.zeros(t.shape)
+        if self.curve.kind == RETENTION:
+            h0, h, rate = self._suction(t)
+            return np.where(h > h0, -self.curve.retention.slope(h) * rate / self.content, 0.0)
+        theta = np.asarray(self.content, dtype=float)
         theta_u, d = self._anderson_tice(t)
-        return np.where((t < 0.0) & (theta_u < self.content), d / self.content, 0.0)
+        safe = np.where(theta > 0.0, theta, 1.0)
+        return np.where((t < 0.0) & (theta > 0.0) & (theta_u < theta), d / safe, 0.0)
 
-    def kink(self) -> float:
-        """Anderson and Tice's: the temperature where theta_u = theta (the
-        water starts to freeze below it)."""
+    def kink(self):
+        """Anderson and Tice's, and the retention's: the temperature where
+        theta_u = theta (the water starts to freeze below it)."""
+        if self.curve.kind == RETENTION:
+            return self.curve.retention.start(self.curve.retention.suction(self.content))
         ss = float(self.curve.surface)
         b = 1.449 * ss ** -0.264
-        target = math.log(100.0 * _RHO_W_AT * self.content / self.dry_density)
-        return -math.exp((0.2618 + 0.5519 * math.log(ss) - target) / b)
+        if np.ndim(self.content) == 0:
+            target = math.log(100.0 * _RHO_W_AT * self.content / self.dry_density)
+            return -math.exp((0.2618 + 0.5519 * math.log(ss) - target) / b)
+        target = np.log(100.0 * _RHO_W_AT * np.maximum(self.content, 1e-300) / self.dry_density)
+        return -np.exp((0.2618 + 0.5519 * math.log(ss) - target) / b)
 
     def candidates(self) -> np.ndarray:
-        """Where the apparent capacity may have its maximum (D4)."""
-        if self.curve.kind != ANDERSON_TICE:
+        """Where the apparent capacity may have its maximum (D4). With an array
+        of contents, a row per content (spec 041)."""
+        if self.curve.kind not in (ANDERSON_TICE, RETENTION):
             return self.curve.candidates()
-        if self.content <= 0.0:
-            return np.array([0.0])
-        k = self.kink()
-        grid = k * np.geomspace(1.0, 100.0, GRID)
-        return np.unique(np.concatenate([[k * (1.0 + 1e-9)], grid[1:]]))
+        if self.curve.kind == RETENTION:
+            # from T* down, by the suction the soil gains: a grid about the steepest
+            # point of the retention, that point, and the inner side of T*
+            ret = self.curve.retention
+            h0 = np.asarray(ret.suction(self.content), dtype=float)[..., None]
+            steep = ret.steepest()
+            gain = np.concatenate([[0.0], steep * np.geomspace(1e-3, 1e3, GRID)])
+            own = np.maximum(steep - h0, 0.0)
+            gain = np.concatenate([np.broadcast_to(gain, h0.shape[:-1] + gain.shape), own], axis=-1)
+            start = ret.start(h0)
+            out = start - gain / ret.rate(h0) - 1e-12 * np.maximum(1.0, np.abs(start))
+            return np.unique(out) if out.ndim == 1 else np.sort(out, axis=-1)
+        if np.ndim(self.content) == 0:
+            if self.content <= 0.0:
+                return np.array([0.0])
+            k = self.kink()
+            grid = k * np.geomspace(1.0, 100.0, GRID)
+            return np.unique(np.concatenate([[k * (1.0 + 1e-9)], grid[1:]]))
+        k = np.asarray(self.kink())[..., None]
+        grid = np.geomspace(1.0, 100.0, GRID)
+        grid[0] = 1.0 + 1e-9
+        return np.sort(k * grid, axis=-1)
 
     @property
     def components(self) -> bool:
@@ -467,7 +608,7 @@ class Water:
         theta_u = theta * f
         law = self.law
         k_dry = law.dry_conductivity(n, self.dry_density)
-        s = np.full(t.shape, theta / n)
+        s = np.broadcast_to(np.asarray(theta / n, dtype=float), np.shape(f))
         if law.kind == COTE_KONRAD:
             # D25: Côté and Konrad (2005), Eqs. (19) and (22): with ice, the porosity and
             # the saturation of the soil whose water grew 9 % in volume as it froze

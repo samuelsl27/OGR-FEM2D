@@ -488,6 +488,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec("fem.deciding.flow_initial.steady", "the steady flow of the conditions of the first "
                                               "stage"),
     _spec("fem.deciding.flow_initial.head", "a pressure head of {head} m in the whole flow"),
+    _spec("fem.deciding.flow_initial.water_table", "the head of the water table {surface}, "
+                                                   "hydrostatic under and over it"),
     _spec("fem.deciding.flow_initial.why", "the core's by default (spec 018, D5)"),
     _spec("fem.deciding.flow_steps", "flow: time steps of a stage"),
     _spec("fem.deciding.flow_steps.auto", "the core's automatic number (4 to 200)"),
@@ -499,9 +501,16 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
           "material {material}: retention of van Genuchten, theta_s, theta_r, alpha (1/m), n"),
     _spec("fem.deciding.retention.why", "given by the user, no default; m = 1 - 1/n unless "
                                         "given (van Genuchten 1980; spec 018, D3)"),
+    _spec("fem.deciding.retention.none", "not given"),
+    _spec("fem.deciding.retention.none.why",
+          "the material stays saturated and stores by its mv alone; a stage that leaves suction "
+          "in it is refused (spec 041, D17)"),
     _spec("fem.deciding.mv", "material {material}: mv (1/kPa)"),
     _spec("fem.deciding.mv.why", "given by the user, no default; Ss = gamma_w mv "
                                  "(spec 018, D4)"),
+    _spec("fem.deciding.mv.elasticity",
+          "from its elasticity, 1/E_oed + n/K_w, E_oed = E (1 - nu)/((1 + nu)(1 - 2 nu)); "
+          "Ss = gamma_w mv (spec 041, D5)"),
     _spec("fem.deciding.chi", "material {material}: chi of the effective stress"),
     _spec("fem.deciding.chi.none", "none: the suction of the flow is cut, u = max(p, 0) "
                                    "(spec 017, D6)"),
@@ -765,6 +774,8 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec('fem.deciding.consolidation_drained', 'consolidation: where the excess drains'),
     _spec('fem.deciding.consolidation_drained.value', 'the conditions of the flow of a head or of a seepage face; the rest of the boundary, impermeable'),
     _spec('fem.deciding.consolidation_drained.why', 'spec 019, D8: a node that starts draining loses its excess in the first step'),
+    _spec('fem.deciding.initial_excess', 'consolidation: the excess added at the start of each stage (kPa)'),
+    _spec('fem.deciding.initial_excess.why', 'given by the user; it goes on every coupled element, over the excess of the stage before, and what it leaves out of balance goes in with the loads (spec 041, D6)'),
     _spec('fem.deciding.consolidation_solver', 'consolidation: the solution of a coupled stage'),
     _spec('fem.deciding.consolidation_solver.value', 'no line search and no regularized path'),
     _spec('fem.deciding.consolidation_solver.why', 'the rows of the water are linear and the whole correction meets them (spec 019, D12)'),
@@ -941,6 +952,9 @@ _ENTRIES = [_spec(f"fem.report.word.{k}", v) for k, v in _WORDS.items()] + [
     _spec('fem.report.consolidation_stage.value', '{consolidation}; time {time}'),
     _spec('fem.report.consolidation_result', '{stage}: the coupling'),
     _spec('fem.report.consolidation_result.value', 'lasted {duration} s, theta {theta}, {coupled} elements coupled, largest excess {excess}'),
+    _spec('fem.report.consolidation_degree', '{stage}: degree of consolidation U, by the dissipation of the excess'),
+    _spec('fem.report.consolidation_degree.value', '{degree}, from the start of stage {since}'),
+    _spec('fem.report.consolidation_degree.none', 'none: stage {since} starts without excess'),
     _spec("fem.report.title.flow", "Flow"),
     _spec("fem.report.flow_condition", "Flow condition {condition}"),
     _spec("fem.report.flow_condition.value",

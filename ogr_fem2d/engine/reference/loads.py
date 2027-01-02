@@ -40,6 +40,12 @@ for three nodes, and (1 - s)(1 - 2 s), 4 s (1 - s), s (2 s - 1) for six
 in s from its value at the first corner to that at the second: linearly
 along the side when the side is straight.
 
+The water over a side (spec 041, D2): the hydrostatic pressure gamma_w
+max(0, level(x) - y) of a free surface given by points, whose level is
+linear between them. Where the surface crosses the side the integrand is not
+a polynomial: the side is split there (the root of a polynomial of degree 2
+in s at most), and each stretch is exact with the same rule.
+
 Normal and tangential components: the corners of an element go
 anticlockwise, so its interior is on the left of each side and the outward
 normal is on the right. With (dx, dy) the derivative of the side's position
@@ -91,17 +97,81 @@ def side_functions(n: int, s: float) -> tuple[list[float], list[float]]:
             [4.0 * s - 3.0, 4.0 - 8.0 * s, 4.0 * s - 1.0])
 
 
-def edge_forces(xy: list[tuple[float, float]], start: tuple[float, float],
-                end: tuple[float, float], normal: bool = False,
-                axisymmetric: bool = False) -> list[tuple[float, float]]:
-    """Nodal forces (fx, fy) of a traction on one side, int N^T t ds
-    (Eq. 2.15), for the side's nodes ``xy`` in the order of side_nodes().
-    ``start`` and ``end`` are the traction at the two corners, in (x, y) or,
-    with ``normal``, as (normal, tangential)."""
+#: two breaks of a side closer than this (in s) are one: rounding
+SAME_BREAK = 1e-12
+
+
+def _polynomial(values) -> tuple[float, float, float]:
+    """(c0, c1, c2) of c0 + c1 s + c2 s^2, the side's interpolation of the
+    values at its two or three nodes (side_functions)."""
+    if len(values) == 2:
+        return values[0], values[1] - values[0], 0.0
+    a, m, b = values
+    return a, 4.0 * m - 3.0 * a - b, 2.0 * a - 4.0 * m + 2.0 * b
+
+
+def _roots(c0: float, c1: float, c2: float) -> list[float]:
+    """The real roots of c0 + c1 s + c2 s^2 (none when it is constant)."""
+    scale = max(abs(c0), abs(c1), abs(c2))
+    if scale == 0.0:
+        return []
+    if abs(c2) <= 1e-14 * scale:
+        return [] if abs(c1) <= 1e-14 * scale else [-c0 / c1]
+    disc = c1 * c1 - 4.0 * c2 * c0
+    if disc < 0.0:
+        return []
+    q = -0.5 * (c1 + math.copysign(math.sqrt(disc), c1))      # no cancellation
+    return [q / c2] + ([c0 / q] if q else [])
+
+
+def water_level(surface, x: float) -> float:
+    """The level of the free surface ``surface`` ((x, level), ..., x rising)
+    at ``x``: linear between its points, that of its end beyond them."""
+    if x <= surface[0][0]:
+        return surface[0][1]
+    for (xa, ya), (xb, yb) in zip(surface, surface[1:]):
+        if x <= xb:
+            return ya + (yb - ya) * (x - xa) / (xb - xa)
+    return surface[-1][1]
+
+
+def water_breaks(xy, surface) -> list[float]:
+    """Where along the side (s in (0, 1)) the hydrostatic pressure of a free
+    surface is not one polynomial (spec 041, D2): where the surface crosses
+    the side (the water ends) and where it bends over it. Between two of
+    them, and the ends, the pressure is nought or gamma_w (level - y), with
+    x(s) and y(s) of degree 2 at most: Gauss with ten points is exact."""
+    px, py = _polynomial([p[0] for p in xy]), _polynomial([p[1] for p in xy])
+    found = [r for xv, _level in surface for r in _roots(px[0] - xv, px[1], px[2])]
+    pieces = [(surface[0][1], 0.0), (surface[-1][1], 0.0)]
+    for (xa, ya), (xb, yb) in zip(surface, surface[1:]):
+        slope = (yb - ya) / (xb - xa)
+        pieces.append((ya - slope * xa, slope))
+    for a, b in pieces:
+        found += _roots(a + b * px[0] - py[0], b * px[1] - py[1], b * px[2] - py[2])
+    return sorted(s for s in found if SAME_BREAK < s < 1.0 - SAME_BREAK)
+
+
+def stretches(breaks) -> list[tuple[float, float]]:
+    """The stretches (s0, s1) of a side between its ends and ``breaks``."""
+    at = [0.0] + sorted(breaks) + [1.0]
+    return [(a, b) for a, b in zip(at, at[1:]) if b - a > SAME_BREAK]
+
+
+def water_pressure(water, x: float, y: float) -> float:
+    """gamma_w max(0, level(x) - y) of ``water`` = (gamma_w, surface)."""
+    return water[0] * max(0.0, water_level(water[1], x) - y)
+
+
+def stretch_forces(xy, s0: float, s1: float, start, end, normal: bool = False,
+                   axisymmetric: bool = False, water=None) -> list[tuple[float, float]]:
+    """``edge_forces`` on the stretch (s0, s1) of the side only, the traction
+    still that of the whole side from ``start`` to ``end``."""
     n = len(xy)
     f = [[0.0, 0.0] for _ in range(n)]
     for xi, w in GAUSS_LEGENDRE_10:
-        s, ws = 0.5 * (1.0 + xi), 0.5 * w            # [-1, 1] -> [0, 1]
+        # [-1, 1] -> [s0, s1]
+        s, ws = s0 + 0.5 * (1.0 + xi) * (s1 - s0), 0.5 * w * (s1 - s0)
         shape, dshape = side_functions(n, s)
         x = sum(shape[a] * xy[a][0] for a in range(n))
         dx = sum(dshape[a] * xy[a][0] for a in range(n))
@@ -113,11 +183,32 @@ def edge_forces(xy: list[tuple[float, float]], start: tuple[float, float],
         else:
             length = math.hypot(dx, dy)
             fx, fy = t1 * length, t2 * length
+        if water is not None:
+            # a pressure pushes: t_n = -p along the outward normal
+            p = water_pressure(water, x, sum(shape[a] * xy[a][1] for a in range(n)))
+            fx, fy = fx - p * dy, fy + p * dx
         factor = ws * (2.0 * math.pi * x if axisymmetric else 1.0)
         for a in range(n):
             f[a][0] += factor * shape[a] * fx
             f[a][1] += factor * shape[a] * fy
     return [(a, b) for a, b in f]
+
+
+def edge_forces(xy: list[tuple[float, float]], start: tuple[float, float],
+                end: tuple[float, float], normal: bool = False,
+                axisymmetric: bool = False, water=None) -> list[tuple[float, float]]:
+    """Nodal forces (fx, fy) of a traction on one side, int N^T t ds
+    (Eq. 2.15), for the side's nodes ``xy`` in the order of side_nodes().
+    ``start`` and ``end`` are the traction at the two corners, in (x, y) or,
+    with ``normal``, as (normal, tangential). ``water`` (spec 041, D2), if
+    given, is (gamma_w, the free surface as (x, level) points with x
+    rising): the hydrostatic pressure gamma_w max(0, level - y) on the
+    side, added to them and integrated stretch by stretch, exactly."""
+    parts = [stretch_forces(xy, s0, s1, start, end, normal, axisymmetric, water)
+             for s0, s1 in stretches(() if water is None else water_breaks(xy, water[1]))]
+    if len(parts) == 1:
+        return parts[0]
+    return [(sum(p[a][0] for p in parts), sum(p[a][1] for p in parts)) for a in range(len(xy))]
 
 
 def body_forces(shape, xy: list[tuple[float, float]], b: tuple[float, float],

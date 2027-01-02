@@ -840,6 +840,27 @@ ES = {
         "dada por el usuario, sin valor por defecto; m = 1 − 1/n si no se da (van Genuchten "
         "1980; spec 018, D3)",
     "material {material}: mv (1/kPa)": "material {material}: mv (1/kPa)",
+    "from its elasticity, 1/E_oed + n/K_w, E_oed = E (1 - nu)/((1 + nu)(1 - 2 nu)); "
+    "Ss = gamma_w mv (spec 041, D5)":
+        "de su elasticidad, 1/Eoed + n/Kw, Eoed = E (1 − ν)/((1 + ν)(1 − 2ν)); Ss = γw mv "
+        "(spec 041, D5)",
+    "not given": "no dada",
+    "the material stays saturated and stores by its mv alone; a stage that leaves suction in it "
+    "is refused (spec 041, D17)":
+        "el material sigue saturado y solo almacena por su mv; una fase que deja succión en él se "
+        "rechaza (spec 041, D17)",
+    "the head of the water table {surface}, hydrostatic under and over it":
+        "la altura del nivel freático {surface}, hidrostática por debajo y por encima de él",
+    "consolidation: the excess added at the start of each stage (kPa)":
+        "consolidación: el exceso añadido al comienzo de cada fase (kPa)",
+    "given by the user; it goes on every coupled element, over the excess of the stage before, "
+    "and what it leaves out of balance goes in with the loads (spec 041, D6)":
+        "dado por el usuario; va en cada elemento acoplado, sobre el exceso de la fase anterior, y "
+        "lo que deja sin equilibrar entra con las cargas (spec 041, D6)",
+    "{stage}: degree of consolidation U, by the dissipation of the excess":
+        "{stage}: grado de consolidación U, por la disipación del exceso",
+    "{degree}, from the start of stage {since}": "{degree}, desde el comienzo de la fase {since}",
+    "none: stage {since} starts without excess": "ninguno: la fase {since} empieza sin exceso",
     "given by the user, no default; Ss = gamma_w mv (spec 018, D4)":
         "dado por el usuario, sin valor por defecto; Ss = γw mv (spec 018, D4)",
     "material {material}: chi of the effective stress":

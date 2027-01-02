@@ -645,6 +645,7 @@ class ModelView(QGraphicsView):
             if k >= len(c.active) or not c.active[k]:
                 continue
             text = f"{SHORT.get(c.kind, c.kind)}={c.values[k]:g}" + (
+                f" → {c.end_values[k]:g}" if c.end_values else "") + (    # spec 041, D9
                 f" ({c.function})" if c.function else "")
             if c.span is not None:
                 b = m.boundary(c.span.boundary)

@@ -254,12 +254,14 @@ Desde la spec 017 (D3–D5, D8, D9, D11). El flujo lo resuelve el núcleo sobre 
   1) y `max_switches` (`None`: el del núcleo, máx(25, ⌈10/w⌉)); desde la spec 018 (D2, D5),
   `transient` (no), `initial` (`steady`, el estacionario de la primera fase, o `pressure_head`),
   `initial_pressure_head` (m, solo con `pressure_head`), `time_steps` (0: el número automático del
-  núcleo) y `step_iterations` (30).
+  núcleo) y `step_iterations` (30). Desde la spec 041 (D18), `initial` admite `water_table`, con el id del nivel
+  freático en `initial_surface`.
 - **La retención y el almacenamiento** (spec 018, D3, D4), en `Hydraulic`, sin valores por defecto:
   `wc_sat` (θs), `wc_res` (θr), `wc_alpha` (1/m) y `wc_n` (los de van Genuchten 1980, propios de
   un material cuya función k(ψ) no es la de van Genuchten; con ella, `vg_alpha`, `vg_n` y `vg_m`
-  son los de la retención) y `mv` (1/kPa; Ss = γw mv). Un material de un flujo transitorio los
-  necesita (se comprueba al traducir).
+  son los de la retención) y `mv` (1/kPa; Ss = γw mv). Un material de un flujo transitorio necesita el
+  mv, dado o de la elasticidad (`mv_source`: `given` o `elasticity`; spec 041, D5), y la retención si se
+  desatura (spec 041, D17). Se comprueba al traducir y al resolver el flujo.
 - **`Material.chi`** (spec 018, D8, D9): `none` (por defecto: la succión se corta), `bishop`,
   `bolzon`, `gudehus` o `khalili` (con `chi_se`, kPa, sin defecto); solo con el método `fem`.
 - **`Stage.time`** (spec 018, D2): segundos desde el comienzo del transitorio hasta el final de la
@@ -287,7 +289,9 @@ SI y fijas (D12).
   `liquidus`, 0 °C, y `residual`, 0), `latent` (sí), `capacity` (`constant`, la ρc de la propiedad,
   o `components` con `solid_heat`, J/(kg·°C)) y `law` (`""`, la conductividad de la propiedad;
   `johansen` con `solid_conductivity`, `texture` y `dry`; `cote_konrad` con `solid_conductivity`,
-  `kappa_unfrozen`, `kappa_frozen`, `chi` y `eta`). Los ajustes térmicos llevan las constantes del agua
+  `kappa_unfrozen`, `kappa_frozen`, `chi` y `eta`). Desde la spec 041 (D10), la curva `retention`, de la
+  retención de `hydraulic`, y `content_source` (`given` o `flow`: el θ del flujo de la fase, con
+  `content` a `None`). Los ajustes térmicos llevan las constantes del agua
   y del hielo (`water_density`, `latent_heat`, `water_heat`, `ice_heat`, `water_conductivity`,
   `ice_conductivity`; spec 033, D13).
 - **`LinerProperty.expansion`** (spec 030, D9): la dilatación térmica de las vigas del revestimiento
@@ -297,7 +301,9 @@ SI y fijas (D12).
   (en un vértice, W/m; el anillo entero en axisimetría) y `convection` (en un tramo: el valor es la
   temperatura del medio, °C, y `h` el coeficiente, W/(m²·°C)). `active` y `values`, uno por fase;
   `function`, el id de una función del tiempo del modelo (`Model.dynamics.functions`, spec 028)
-  que multiplica el valor (D8). Un vértice manda sobre un tramo en su nudo; un contorno sin
+  que multiplica el valor (D8). `end_values` (spec 041, D9): en una temperatura sobre un tramo, su valor
+  al final del tramo en cada fase, lineal con la longitud desde el del principio; vacío, el mismo en
+  todo el tramo. Un vértice manda sobre un tramo en su nudo; un contorno sin
   condición es adiabático.
 - **`ThermalSettings`**: `enabled` (no), `transient` (no: cada fase su estacionario), `initial`
   (`uniform` o `steady`), `initial_temperature` (°C, sin defecto), `theta` (1, de ½ a 1), `lumped`
@@ -314,7 +320,7 @@ siempre (`null` cuando no hay nada).
 
 | Sección | Qué lleva |
 |---|---|
-| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `14`, el programa y su versión |
+| `format`, `format_version`, `written_by` | `"ogr-fem2d"`, `36`, el programa y su versión |
 | `summary` | `title`, `author`, `date`, `notes` |
 | `units` | el id del sistema que se muestra |
 | `analysis` | `plane_strain` o `axisymmetric` |
@@ -549,7 +555,8 @@ detrás, entre corchetes.
   `null`); la ley `power_curve`, con `parameters` `pc_a`, `pc_b`, `pc_d` y `pc_dilation`.
 - `boundaries`: el tipo `tension_crack` (abierto, x estrictamente monótona).
 - `tension_cracks`: el agua de cada grieta, `{boundary, water, percent, elevation, depth}`
-  (`water`: `dry`, `filled`, `percent_filled`, `filled_below_elevation` o `filled_to_depth`).
+  (`water`: `dry`, `filled`, `percent_filled`, `filled_below_elevation` o `filled_to_depth`; desde la versión 36,
+  también `water_table` y `piezometric`, con la superficie en `surface`).
 
 Un archivo de una versión anterior se lee sin nada de eso y se escribe como 15.
 
@@ -716,4 +723,17 @@ cuando está activo, con el material o la propiedad de cada variable por su luga
 Un archivo de la 33 se lee sin todo esto (las juntas no aíslan, ni rejillas, ni climas, ni estática) y
 se escribe como 34. La huella lleva cada cosa solo donde se usa: un modelo sin nada de esto guarda la
 suya.
+
+### Versión 36 (spec 041, D13)
+
+- `surface` en cada entrada de `tension_cracks` (el id de la superficie de los modos `water_table` y `piezometric`,
+  o `null`).
+- `initial_surface` en `flow` (el nivel freático del que parte un transitorio, o `null`).
+- `mv_source` en la propiedad hidráulica (`given` o `elasticity`).
+- `initial_excess` en cada fase (kPa, 0).
+- `end_values` en cada condición térmica (`{id de fase: valor}` o `null`).
+- `content_source` en `freezing` (`given` o `flow`), y la curva `retention`.
+
+Un archivo de la 35 se lee sin nada de esto, con el mv y el contenido de agua dados, y se escribe como 36. La huella
+lleva cada cosa solo donde se usa. La del agua que se hiela lleva además la retención y γw cuando los lee.
 

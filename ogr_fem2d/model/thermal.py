@@ -27,7 +27,10 @@ What each thing of the model becomes, stage by stage (``stages``):
   the mesh along it (corner, mid-side, corner), a nodal flux at the node of
   its vertex (the whole ring in axisymmetry, as a point load: spec 002, D2).
   A condition with a function of time (D8) is its value of the stage times
-  the function at t. A condition whose nodes the domain of the stage does
+  the function at t. A temperature on a span may have another value at its
+  end (spec 041, D9): each node takes T = (1 - l) T_a + l T_b, l its length
+  along the segments of the span over that of the whole span, and then its
+  function of time and its n-factors. A condition whose nodes the domain of the stage does
   not have is said and left out; **a boundary with no condition is
   adiabatic**, and that is said;
 * **the time** (D16): a steady stage is solved at the time of the stage
@@ -49,7 +52,15 @@ What each thing of the model becomes, stage by stage (``stages``):
   that of the triangle of the flow that holds the point (the four of a
   six-node triangle). A stage without its flow, or an element of the heat
   that the flow does not have, refuses the stage (D7: the setting would do
-  nothing).
+  nothing);
+* **the water that freezes, from the flow and from the retention** (spec 041,
+  D10): a material whose content is that of the flow gives each of its
+  elements the mean, by volume, of theta(psi) in its triangles of the flow of
+  the stage (the theta of the results of the flow: that of each triangle at
+  its centre), which keeps the water; and the curve of the retention is that
+  of the hydraulic property of the same material (Dall'Amico et al. 2011).
+  The content is that of the stage, all through it: a change from one stage
+  to the next is not a flux of heat, and it is said.
 
 Units: SI (D12), as the engine takes them: m, s, C, W, J.
 
@@ -83,8 +94,10 @@ def condition_name(m: md.Model, k: int) -> str:
 
 
 # ------------------------------------------------------------------- the rules
-def property_problems(p) -> list[str]:
-    """What is wrong with a thermal property (D9, D10)."""
+def property_problems(p, hydraulic=None, gamma_w: float = 9.81, settings=None) -> list[str]:
+    """What is wrong with a thermal property (D9, D10); with the hydraulic
+    property of its material, gamma_w and the thermal settings, which the
+    water that freezes may need (spec 041, D10)."""
     if not isinstance(p, md.ThermalProperty):
         return [f"{p!r} is not a thermal property"]
     finite = md._finite
@@ -111,7 +124,7 @@ def property_problems(p) -> list[str]:
         out.append(f"the thermal expansion {p.expansion!r} is not a finite number (1/C; "
                    "spec 030)")
     if p.freezing is not None:
-        out += freezing_problems(p.freezing)
+        out += freezing_problems(p.freezing, hydraulic, gamma_w, settings)
         if isinstance(p.freezing, md.FreezingWater):
             if p.freezing.law and (p.conductivity is not None or p.table):
                 out.append("the law of the water gives the conductivity: the conductivity "
@@ -123,6 +136,10 @@ def property_problems(p) -> list[str]:
 
 
 # ------------------------------------------------------------- the water that freezes
+#: what is said of a content that is that of the flow (spec 041, D10; rule 12)
+CONTENT_OF_FLOW = ("that of the flow of each stage (of a transient flow, the one at its end), the "
+                   "same all through the stage: a change from one stage to the next is not a "
+                   "flux of heat")
 #: what goes with every result of a model whose water freezes (spec 033, rule 12)
 FREEZING_METHOD = ("the water that freezes is solved in enthalpy, h = C_T (T - T_ref) + rho_w L "
                    "theta f, T_ref = 0 C, by implicit Euler with the lumped capacity and NCZ "
@@ -130,22 +147,37 @@ FREEZING_METHOD = ("the water that freezes is solved in enthalpy, h = C_T (T - T
                    "(spec 033, D3-D5)")
 
 
-def freezing_problems(w) -> list[str]:
-    """What is wrong with the water of a material (spec 033, D14)."""
+def freezing_problems(w, hydraulic=None, gamma_w: float = 9.81, settings=None) -> list[str]:
+    """What is wrong with the water of a material (spec 033, D14; spec 041,
+    D10: with its hydraulic property)."""
     if not isinstance(w, md.FreezingWater):
         return [f"{w!r} is not the water that freezes"]
     out = []
     finite = md._finite
     for name, choices in (("curve", md.FREEZING_CURVES), ("capacity", md.FREEZING_CAPACITIES),
                           ("law", md.FREEZING_LAWS), ("texture", md.FREEZING_TEXTURES),
-                          ("dry", md.FREEZING_DRY)):
+                          ("dry", md.FREEZING_DRY),
+                          ("content_source", md.CONTENT_SOURCES)):
         if getattr(w, name) not in choices:
             out.append(f"the {name} {getattr(w, name)!r} of the water is not one of {choices}")
     if out:
         return out
-    if w.porosity is None or w.content is None:
+    flowing = w.content_source == md.CONTENT_FLOW
+    if w.porosity is None or (w.content is None and not flowing):
         return ["the water that freezes needs its porosity and its water content (no default: "
                 "spec 033, D10)"]
+    if flowing and w.content is not None:
+        return ["the water content is that of the flow: the one given would do nothing (rule 7)"]
+    if flowing or w.curve == "retention":
+        what = ("the water content of the flow" if flowing else "the curve of the retention")
+        if hydraulic is None or not hydraulic.has_retention():
+            missing = ([] if hydraulic is None else hydraulic.missing_retention())
+            return [f"{what} needs the retention of the hydraulic property of the material"
+                    + (f", which does not give {', '.join(missing)}" if missing else "")
+                    + " (spec 041, D10)"]
+        if flowing and float(hydraulic.wc_sat) > float(w.porosity) * (1.0 + 1e-12):
+            return [f"the saturated water content {hydraulic.wc_sat!r} of the retention is above "
+                    f"the porosity {w.porosity!r}"]
     if w.capacity == "components" and w.solid_heat is None:
         out.append("the capacity by components needs the heat of the solids c_s (J/kg/C; "
                    "spec 033, D7)")
@@ -175,21 +207,42 @@ def freezing_problems(w) -> list[str]:
         out.append("the liquidus and the residual fraction are finite numbers")
     if out:
         return out
-    return engine_water(w).problems()
+    return engine_water(w, hydraulic, gamma_w, settings).problems()
 
 
-def engine_water(w: md.FreezingWater) -> fz.Water:
-    """The engine's ``Water`` of a material's water (rule 11)."""
+def engine_retention(h: md.Hydraulic, gamma_w: float, settings: md.ThermalSettings
+                     ) -> fz.Retention:
+    """The engine's retention of a hydraulic property (spec 041, D10), with g =
+    gamma_w / rho_w (gamma_w in kN/m3) and the latent heat of the settings."""
+    if h.model == "van_genuchten":
+        alpha, n, m = h.vg_alpha, h.vg_n, h.vg_m
+    else:
+        alpha, n, m = h.wc_alpha, h.wc_n, None
+    return fz.Retention(float(h.wc_sat), float(h.wc_res), float(alpha), float(n),
+                        1.0 - 1.0 / float(n) if m is None else float(m),
+                        1000.0 * float(gamma_w) / float(settings.water_density),
+                        float(settings.latent_heat))
+
+
+def engine_water(w: md.FreezingWater, hydraulic=None, gamma_w: float = 9.81,
+                 settings: md.ThermalSettings | None = None) -> fz.Water:
+    """The engine's ``Water`` of a material's water (rule 11). When its content
+    is that of the flow, that of the saturated soil stands in its place: each
+    element has its own (``_contents``)."""
+    retention = None
+    if w.curve == "retention":
+        retention = engine_retention(hydraulic, gamma_w, settings or md.ThermalSettings())
     curve = fz.Curve(w.curve, float(w.liquidus),
                      None if w.solidus is None else float(w.solidus),
                      None if w.width is None else float(w.width), float(w.residual),
                      tuple((float(a), float(b)) for a, b in w.table),
-                     None if w.surface is None else float(w.surface))
+                     None if w.surface is None else float(w.surface), retention)
+    content = hydraulic.wc_sat if w.content_source == md.CONTENT_FLOW else w.content
     law = None
     if w.law:
         law = fz.Law(w.law, w.solid_conductivity, w.texture, w.dry, w.kappa_unfrozen,
                      w.kappa_frozen, w.chi, w.eta, w.quartz)
-    return fz.Water(float(w.porosity), float(w.content),
+    return fz.Water(float(w.porosity), float(content),
                     0.0 if w.dry_density is None else float(w.dry_density), curve,
                     bool(w.latent),
                     float(w.solid_heat) if w.capacity == "components" else None, law)
@@ -221,17 +274,34 @@ def freezing_notes(m: md.Model) -> dict:
         if w is None:
             continue
         out["materials"][x.id] = {
-            "porosity": w.porosity, "content": w.content, "dry_density": w.dry_density,
+            "porosity": w.porosity,
+            "content": CONTENT_OF_FLOW if w.content_source == md.CONTENT_FLOW else w.content,
+            "dry_density": w.dry_density,
             "curve": w.curve, "liquidus": w.liquidus, "solidus": w.solidus, "width": w.width,
             "residual": w.residual, "table": [list(r) for r in w.table], "latent": w.latent,
             "capacity": w.capacity, "solid_heat": w.solid_heat, "law": w.law or "property",
             **({"solid_conductivity": w.solid_conductivity, "quartz": w.quartz} if w.law
                else {}),
             **({"surface": w.surface} if w.curve == "anderson_tice" else {}),
+            **(_retention_notes(engine_retention(x.hydraulic, m.water.gamma_w, s))
+               if w.curve == "retention" else {}),
             **({"texture": w.texture, "dry": w.dry} if w.law == "johansen" else {}),
             **({"kappa_unfrozen": w.kappa_unfrozen, "kappa_frozen": w.kappa_frozen,
                 "chi": w.chi, "eta": w.eta} if w.law == "cote_konrad" else {})}
     return out
+
+
+def _retention_notes(r: fz.Retention) -> dict:
+    return {"theta_s": r.theta_s, "theta_r": r.theta_r, "alpha": r.alpha, "n": r.n, "m": r.m,
+            "gravity": r.gravity}
+
+
+def content_from_flow(m: md.Model, mats=None) -> bool:
+    """Whether the water that freezes of some material (of those of ``mats``,
+    by index) has the content of the flow (spec 041, D10)."""
+    return any(x.thermal is not None and x.thermal.freezing is not None
+               and x.thermal.freezing.content_source == md.CONTENT_FLOW
+               for i, x in enumerate(m.materials) if mats is None or i in mats)
 
 
 def problems(m: md.Model) -> list[tuple[str, str]]:
@@ -277,7 +347,7 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
     for mat in m.materials:
         if getattr(mat, "thermal", None) is not None:
             where = f"material {mat.id!r}" + (f" ({mat.name})" if mat.name else "")
-            for why in property_problems(mat.thermal):
+            for why in property_problems(mat.thermal, mat.hydraulic, m.water.gamma_w, s):
                 add(where, why)
     functions = {f.id for f in m.dynamics.functions}
     vertices = md._vertices(m)
@@ -303,6 +373,16 @@ def problems(m: md.Model) -> list[tuple[str, str]]:
             add(where, f"needs one active flag per stage ({n})")
         if not md._per_stage(c.values, n, lambda v: finite(v)):
             add(where, f"needs one value (a finite number) per stage ({n})")
+        if c.end_values:
+            b = m.boundary(c.span.boundary) if isinstance(c.span, md.Span) else None
+            if c.kind != md.THERMAL_TEMPERATURE or c.span is None:
+                add(where, "only a temperature on a span has another value at its end (rule 7; "
+                           "spec 041, D9)")
+            elif b is not None and b.closed and c.span.start is None:
+                add(where, "goes all round a closed boundary: it has no end for another value "
+                           "(spec 041, D9)")
+            if not md._per_stage(c.end_values, n, lambda v: finite(v)):
+                add(where, f"needs one value at the end (a finite number) per stage ({n})")
         if c.kind in (md.THERMAL_CONVECTION, md.THERMAL_THERMOSYPHON):
             if not (finite(c.h) and c.h >= 0.0):
                 add(where, f"the coefficient h {c.h!r} is not >= 0 (W/m2/C)")
@@ -527,6 +607,21 @@ def _span_nodes(ctx, span) -> list[int]:
                               for n in conditions.segment_nodes(ctx, s)))
 
 
+def _along(ctx, span, canon) -> dict[int, float]:
+    """The length along a span of every one of its nodes over that of the span,
+    0 at its start and 1 at its end (spec 041, D9), by canonical nodes."""
+    from . import conditions
+    b = ctx.model.boundary(span.boundary)
+    nodes, before, out = ctx.mesh.nodes, 0.0, {}
+    for j, s in zip(md.span_indices(b, span), ctx.segments_of_span(span)):
+        (x0, y0), (x1, y1) = b.segment(j)
+        for n in conditions.segment_nodes(ctx, s):
+            x, y = nodes[n][0], nodes[n][1]
+            out[int(canon[n])] = before + math.hypot(x - x0, y - y0)
+        before += math.hypot(x1 - x0, y1 - y0)
+    return {n: min(at / before, 1.0) for n, at in out.items()}
+
+
 def stage_conditions(ctx, k: int, canon, domain, special: dict | None = None
                      ) -> tuple[tuple, tuple, tuple, tuple, list]:
     """(fixed, fluxes, side fluxes, convections, ignored) of stage ``k``
@@ -558,10 +653,15 @@ def stage_conditions(ctx, k: int, canon, domain, special: dict | None = None
                     fluxes += [th.NodalFlux(n, value, function) for n in nodes]
                     continue
                 factors = (float(c.n_freezing), float(c.n_thawing))
+                start, end = value, float(c.end_values[k]) if c.end_values else value
+                along = _along(ctx, c.span, canon) if end != start else {}
                 for n in nodes:
+                    if along:                                            # spec 041, D9
+                        value = (1.0 - along[n]) * start + along[n] * end
                     old = here.get(n)
-                    if old is not None and (old[0], old[2], old[3]) != (value, c.function,
-                                                                        factors):
+                    if old is not None and ((old[2], old[3]) != (c.function, factors) or (
+                            old[0] != value and not math.isclose(old[0], value, rel_tol=1e-9,
+                                                                 abs_tol=1e-9))):
                         problems[n] = (Problem(
                             "thermal", f"stage {stage.id!r}, {condition_name(m, old[1])} and "
                                        f"{condition_name(m, i)}",
@@ -651,7 +751,8 @@ def _system(ctx, k: int, active, canon, transient: bool):
         if p.freezing is not None:
             if mats[e] not in water_index:
                 water_index[mats[e]] = len(waters)
-                waters.append(engine_water(p.freezing))
+                waters.append(engine_water(p.freezing, m.materials[mats[e]].hydraulic,
+                                           m.water.gamma_w, m.thermal))
             water_of.append(water_index[mats[e]])
         else:
             water_of.append(-1)
@@ -935,8 +1036,7 @@ def check(m: md.Model, ctx=None) -> None:
                                  for why in bad])
         if k == 0 and s.transient and s.initial == md.THERMAL_UNIFORM:
             _initial(m, system, on, mats)
-        if s.advection:
-            _refuse_without_flow(m, k, active, mats)
+        _refuse_without_flow(m, k, active, mats)
 
 
 # ------------------------------------------------ the water carries heat (spec 034)
@@ -952,9 +1052,18 @@ VELOCITY_TRANSIENT = ("the transient flow at the end of the stage (spec 018), th
 
 
 def _refuse_without_flow(m: md.Model, k: int, active, mats) -> None:
-    """ModelError when the advection is on and stage ``k`` has no flow (D7)."""
+    """ModelError when the advection is on, or the water that freezes takes its
+    content from the flow (spec 041, D10), and stage ``k`` has no flow (D7)."""
     from . import flow as fl
-    if not fl.stage_needs_flow(m, active, mats):
+    if fl.stage_needs_flow(m, active, mats):
+        return
+    if content_from_flow(m, {i for a, i in zip(active, mats) if a}):
+        raise md.ModelError([Problem(
+            "thermal", f"stage {m.stages[k].id!r}",
+            "the content of the water that freezes is that of the flow of the stage, and the "
+            "stage has none (no active material takes its pore pressure from the flow): give the "
+            "content or the flow (spec 041, D10)")])
+    if m.thermal.advection:
         raise md.ModelError([Problem(
             "thermal", f"stage {m.stages[k].id!r}",
             "the advection carries the heat with the flow of the stage, and the stage has none "
@@ -991,6 +1100,48 @@ def _velocities(m: md.Model, k: int, system, on, flow) -> tuple[np.ndarray, ...]
             rows.append(velocity[tri])
         out.append(np.asarray(rows, dtype=float))
     return tuple(out)
+
+
+def _contents(m: md.Model, k: int, on, mats, flow) -> np.ndarray | None:
+    """The water content of every element of the heat whose water that freezes
+    takes that of the flow of the stage (spec 041, D10; NaN, those of a content
+    given), or None without any: the mean by volume of theta(psi) at the
+    centres of its triangles of the flow, which keeps the water."""
+    from . import flow as fl
+    if not content_from_flow(m, {mats[e] for e in on}):
+        return None
+    where = f"stage {m.stages[k].id!r}"
+    if flow is None:
+        raise md.ModelError([Problem(
+            "thermal", where, "the content of the water that freezes needs the flow of the "
+                              "stage, and it was not solved (spec 041, D10)")])
+    core, head = flow.mesh.core, np.asarray(flow.result.total_head, dtype=float)
+    xy = np.array([(n.x, n.y) for n in core.nodes], dtype=float)
+    props = {i: fl.core_properties(m.materials[i].hydraulic) for i in {mats[e] for e in on}
+             if content_from_flow(m, {i})}
+    out = np.full(len(on), np.nan)
+    for row, e in enumerate(on):
+        if mats[e] not in props:
+            continue
+        t0 = int(flow.mesh.first[e]) if e < len(flow.mesh.first) else -1
+        if t0 < 0:
+            raise md.ModelError([Problem(
+                "thermal", where,
+                f"element {e} of the heat is not in the flow of the stage: its water that "
+                "freezes has no content (spec 041, D10)")])
+        most = float(m.materials[mats[e]].hydraulic.wc_sat)
+        whole = lost = 0.0
+        for t in range(t0, t0 + flow.mesh.per):
+            tri = list(core.elements[t].nodes)
+            (x0, y0), (x1, y1), (x2, y2) = xy[tri]
+            size = abs((x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0))
+            if m.analysis == md.AXISYMMETRIC:
+                size *= (x0 + x1 + x2) / 3.0
+            psi = float(np.mean(head[tri] - xy[tri, 1]))
+            whole += size
+            lost += size * (most - float(props[mats[e]].water_content(max(-psi, 0.0))))
+        out[row] = most - lost / whole                  # saturated: theta_s, to the bit
+    return out
 
 
 def advection_notes(m: md.Model, result: th.ThermalResult) -> dict:
@@ -1090,10 +1241,13 @@ def stages(m: md.Model, ctx=None, flows=None):
             _changed_joints(m, k)
         first_active, first_canon = active, canon
         system, on, mats, ignored = _system(ctx, k, active, canon, transient)
+        _refuse_without_flow(m, k, active, mats)
         if s.advection:
-            _refuse_without_flow(m, k, active, mats)
             system = replace(system, velocity=_velocities(m, k, system, on,
                                                           (flows or {}).get(k)))
+        content = _contents(m, k, on, mats, (flows or {}).get(k))
+        if content is not None:
+            system = replace(system, content=content)
         probes = _probes(ctx, active, canon, system)
         live = tuple(p for p in probes if p is not None)
         notes = {"mode": "transient" if transient else "steady",

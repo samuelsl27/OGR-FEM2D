@@ -55,8 +55,9 @@ that core cannot open gives the core's error. Then:
   stage: kh with the sign of Slip2D's direction of failure (right to left:
   -x; left to right: +x) and kv with its sign changed (Slip2D's is positive
   down); the tension cracks as boundaries ``tension_crack``, their ends put
-  on the external loop, with the water of the project's crack (its modes but
-  those of a water surface), and the pieces of the regions they cut assigned
+  on the external loop, with the water of the project's crack (its modes, up
+  to a water table or a piezometric line too: spec 041, D3; not a height over
+  its line), and the pieces of the regions they cut assigned
   the material of the region; the power curve with c = 0 and no waviness as
   the law here; the undrained strengths (constant, from the top of the
   layer, from a datum) as Mohr-Coulomb with phi = 0 and their cohesion
@@ -339,8 +340,8 @@ _GRID_METHODS = {"grid_total_head": "total_head", "grid_pressure_head": "pressur
 
 def _water(project, materials, report):
     """The water of a Slip2D project (spec 010, T9): the water surfaces, the
-    materials with their water, and the water settings; what does not come,
-    said."""
+    materials with their water, the water settings and the id here of each
+    water surface of the project; what does not come, said."""
     from ogr_core.hydraulic.water_surfaces import resolve_water_surface
     gw = project.settings.groundwater
     surfaces, ids = [], {}
@@ -430,7 +431,7 @@ def _water(project, materials, report):
         report.brought.append(say("fem.import.water_of_materials"))
     if flow:
         report.brought.append(say("fem.import.hydraulic"))
-    return tuple(surfaces), tuple(out), water
+    return tuple(surfaces), tuple(out), water, ids
 
 
 def open_slip2d(path) -> tuple[md.Model, Report]:
@@ -477,7 +478,7 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
     n = len(loop)
 
     materials = tuple(_material(mat, report) for mat in project.materials)
-    surfaces, materials, water = _water(project, materials, report)
+    surfaces, materials, water, surface_ids = _water(project, materials, report)
     clicks = [(a["x"], a["y"]) for a in project.region_assignments]
     assignments = []
     for r in regions:
@@ -619,7 +620,7 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
         water=water,
         stages=(stage,), assignments=tuple(assignments),
         conditions=tuple(conditions), loads=tuple(loads))
-    model = _cracks(project, model, regions, report, tol)
+    model = _cracks(project, model, regions, report, tol, surface_ids)
     return md.validate(model), report
 
 
@@ -627,10 +628,22 @@ def open_slip2d(path) -> tuple[md.Model, Report]:
 _CRACK_WATER = {"dry": md.CRACK_DRY, "filled": md.CRACK_FILLED,
                 "percent_filled": md.CRACK_PERCENT,
                 "filled_below_elevation": md.CRACK_ELEVATION,
-                "filled_to_depth": md.CRACK_DEPTH}
+                "filled_to_depth": md.CRACK_DEPTH,
+                "use_water_table": md.CRACK_WATER_TABLE,
+                "use_piezometric": md.CRACK_PIEZOMETRIC}
 
 
-def _cracks(project, model: md.Model, regions, report, tol) -> md.Model:
+def _crack_surface(project, props, mode, ids) -> str | None:
+    """The water surface of the crack of a Slip2D project (spec 041, D3): its
+    water table (the first, the one its engine takes), or the piezometric
+    line it names; None when it did not come."""
+    if mode == md.CRACK_WATER_TABLE:
+        found = next((b for b in project.boundaries if b.btype == BoundaryType.WATER_TABLE), None)
+        return None if found is None else ids.get(found.id)
+    return ids.get(props.piezo_id)
+
+
+def _cracks(project, model: md.Model, regions, report, tol, ids) -> md.Model:
     """The tension cracks of Slip2D (spec 020, D20): each a boundary of kind
     tension_crack (x strictly monotonic; one that is not does not come), its
     ends on the external loop put in it as vertices, the pieces of the
@@ -643,6 +656,10 @@ def _cracks(project, model: md.Model, regions, report, tol) -> md.Model:
         return model
     props = project.tension_crack_properties
     mode = _CRACK_WATER.get(props.mode.value)
+    surface = None
+    if mode in md.CRACK_SURFACE_KINDS:
+        surface = _crack_surface(project, props, mode, ids)
+        mode = mode if surface is not None else None
     if mode is None:
         report.not_brought.append(say("fem.import.crack_water_surface", mode=props.mode.value))
         mode = md.CRACK_DRY
@@ -670,7 +687,7 @@ def _cracks(project, model: md.Model, regions, report, tol) -> md.Model:
         cracks.append(md.TensionCrack(
             bid, mode, float(props.percent_filled) if mode == md.CRACK_PERCENT else 100.0,
             float(props.elevation) if mode == md.CRACK_ELEVATION else None,
-            float(props.depth) if mode == md.CRACK_DEPTH else None))
+            float(props.depth) if mode == md.CRACK_DEPTH else None, surface))
         # the line a hair past its ends, so that it parts a region whose side
         # it ends on (shapely does not split by a line that only touches)
         (ax, ay), (bx, by) = pts[0], pts[1]

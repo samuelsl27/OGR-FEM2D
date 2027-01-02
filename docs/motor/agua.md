@@ -83,6 +83,15 @@ Taylor 2000, ec. 2.13b), con el peso de cada punto (`body_forces_at`). Si todos 
 peso del material, salen los mismos números que con el peso del material, bit a bit. El peso es
 total (Griffiths y Lane 1999, pág. 397).
 
+## El agua libre sobre un contorno (spec 041, D2)
+
+Un nivel freático por encima del terreno carga el contorno con p = γw·máx(0, nivel(x) − y). El lado lleva el agua con
+él (`EdgeLoad.water`: γw y la superficie libre), y el motor la integra exacta: parte el lado donde la superficie lo
+corta o cambia de pendiente (`loads.water_breaks`) y pone diez puntos de Gauss en cada tramo (`stretch_forces`).
+En un lado que el agua moja hasta una profundidad d, la resultante es ½ γw d² y pasa a d/3 del fondo. Hasta la v0.0.208
+la presión se interpolaba entre los nudos del lado, y un lado con el punto medio seco no cargaba nada. Un lado cortado
+por una junta XFEM carga cada parte con su tramo. Un lado mojado entero da los mismos bits que antes.
+
 ## Lo que no cambia
 
 Sin agua (`pore_pressures` y `unit_weights` a `None`), todo es como antes, bit a bit. Con p = 0

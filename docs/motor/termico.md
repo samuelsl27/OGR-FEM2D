@@ -168,6 +168,20 @@ el cuarzo** (ec. 27: 7.7^q 2.0^(1−q), o 3.0 con q ≤ 0.2). **La curva de Ande
 de la superficie específica, con la líquidus en 0 °C: f = min(1, θ_u/θ), y T* en el codo donde el agua
 empieza a helarse.
 
+**La curva desde la retención** (spec 041, D10; Dall'Amico et al. 2011, ecs. 17, 19, 21 y 23). El agua de un suelo con
+succión h₀ (m) empieza a helarse en T* = T_m − g T_m h₀/L, y por debajo su succión crece, h = h₀ + L(T* − T)/(g T*),
+con las temperaturas en kelvin. El agua no helada es la de la retención de van Genuchten a esa succión, y f =
+θ(h)/θ. h₀ sale de invertir la retención en el θ del material; saturado, h₀ = 0 y T* = 0 °C. g = γw/ρ_w
+(`Retention`, la única conversión a kelvin). El máximo de la capacidad aparente está donde la retención tiene su mayor
+pendiente, o en T* si ya la ha pasado.
+
+**El θ del flujo** (spec 041, D10): `ThermalSystem.content` da el contenido de agua de cada elemento en lugar del de su
+material. Lo llena `model/thermal._contents` con la media en volumen de θ(ψ) en los triángulos del flujo del elemento,
+que conserva el agua. En la entalpía, cada nudo lleva el θ medio que le dan los pesos m_ie: sigue habiendo una clase
+por material, y Σ mᵢ θᵢ es el agua de la malla. **El contenido es el de la fase, igual en toda ella**: si cambia de una
+fase a la siguiente, ese cambio no es un flujo de calor, y se dice con el resultado. Un θ igual en todos los
+elementos da los mismos bits que dado al material. Tests: `tests/test_thermal_inputs_v0211.py`.
+
 ## El calor que lleva el agua: la advección (spec 034)
 
 **La ecuación** (McKenzie, Voss y Siegel 2007, ec. 14 sin dispersión; Kurylyk et al. 2014, ec. 16):

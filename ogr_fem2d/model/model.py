@@ -275,7 +275,11 @@ COHESION_LAWS = (MOHR_COULOMB, DRUCKER_PRAGER)
 #: surface (D21)
 CRACK_DRY, CRACK_FILLED, CRACK_PERCENT = "dry", "filled", "percent_filled"
 CRACK_ELEVATION, CRACK_DEPTH = "filled_below_elevation", "filled_to_depth"
-CRACK_WATERS = (CRACK_DRY, CRACK_FILLED, CRACK_PERCENT, CRACK_ELEVATION, CRACK_DEPTH)
+#: up to a water table or a piezometric line (spec 041, D3), which the crack
+#: names, and the kind of surface each asks
+CRACK_WATER_TABLE, CRACK_PIEZOMETRIC = "use_water_table", "use_piezometric"
+CRACK_WATERS = (CRACK_DRY, CRACK_FILLED, CRACK_PERCENT, CRACK_ELEVATION, CRACK_DEPTH,
+                CRACK_WATER_TABLE, CRACK_PIEZOMETRIC)
 #: The matches of Drucker-Prager to Mohr-Coulomb (engine, drucker_prager.FITS).
 DP_FITS = ("plane_strain", "outer", "inner")
 
@@ -303,7 +307,12 @@ FLOW_HEADS = (TOTAL_HEAD, PRESSURE_HEAD, ZERO_PRESSURE)
 FLOW_FLUXES = (NODAL_FLOW, INFILTRATION)
 #: The field a transient flow starts from (spec 018, D5): the steady flow of
 #: the conditions of the first stage, or a pressure head uniform in the flow
-FLOW_INITIALS = ("steady", "pressure_head")
+#: (spec 041, D18: "water_table", the head of a water table of the model)
+FLOW_INITIALS = ("steady", "pressure_head", "water_table")
+#: where the mv of a material comes from (spec 041, D5): given, or the
+#: confined modulus of its elasticity
+MV_GIVEN, MV_ELASTICITY = "given", "elasticity"
+MV_SOURCES = (MV_GIVEN, MV_ELASTICITY)
 #: The methods of chi of the effective stress of Bishop (1959) over the free
 #: surface (spec 018, D8, D9): none (the suction is cut, spec 017, D6),
 #: Bishop (1959) chi = Sr, Bolzon et al. (1996) chi = Se, Gudehus (1995)
@@ -389,12 +398,14 @@ class TensionCrack:
     """The water of a tension crack (spec 020, D3), keyed by its boundary (of
     kind TENSION_CRACK; one without an entry is dry): the mode (CRACK_WATERS),
     the percentage of the crack filled, the elevation below which it is filled
-    and the depth from the top to which it is."""
+    and the depth from the top to which it is; and, filled up to a water table
+    or a piezometric line, the id of that surface (spec 041, D3)."""
     boundary: str
     water: str = CRACK_DRY
     percent: float = 100.0
     elevation: float | None = None
     depth: float | None = None
+    surface: str | None = None
 
 
 # --------------------------------------------------------------- materials
@@ -657,6 +668,10 @@ class Stage:
     #: whether it is a dynamic stage (spec 028, D18): it lasts from the time of
     #: the dynamic stage before (0 for the first) to its own, with inertia
     dynamic: bool = False
+    #: the excess pore pressure added at the start of a consolidation stage to
+    #: that it comes with (spec 041, D6): uniform, kPa, in the elements that
+    #: couple their water
+    initial_excess: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -805,6 +820,9 @@ class Hydraulic:
     #: the coefficient of volume compressibility mv (1/kPa; spec 018, D4):
     #: the specific storage is gamma_w mv
     mv: float | None = None
+    #: where mv comes from (MV_SOURCES; spec 041, D5): ``mv``, or the elasticity
+    #: of the material: 1/Eoed, and with its porosity and Kw, n/Kw added
+    mv_source: str = MV_GIVEN
 
     def has_retention(self) -> bool:
         """Whether the retention is given whole (spec 018, D3)."""
@@ -813,6 +831,13 @@ class Hydraulic:
         if self.model == "van_genuchten":
             return self.vg_alpha is not None and self.vg_n is not None
         return self.wc_alpha is not None and self.wc_n is not None
+
+    def part_of_retention(self) -> bool:
+        """Whether the retention is begun and not whole (spec 041, D17).
+        theta_s alone is none: it is the water of the saturated pores."""
+        own = () if self.model == "van_genuchten" else RETENTION_OWN
+        return (not self.has_retention()
+                and any(getattr(self, k) is not None for k in ("wc_res",) + own))
 
     def missing_retention(self) -> list[str]:
         """The parameters of the retention not given (spec 018, D3)."""
@@ -857,6 +882,9 @@ class FlowSettings:
     initial_pressure_head: float | None = None
     time_steps: int = 0
     step_iterations: int = 30
+    #: the id of the water table whose head the transient starts from, with the
+    #: initial field "water_table" (spec 041, D18)
+    initial_surface: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1585,7 +1613,11 @@ THERMAL_INITIALS = (THERMAL_UNIFORM, THERMAL_STEADY)
 
 #: the curves of the unfrozen fraction, the capacities and the laws of the conductivity of
 #: the water that freezes (spec 033, D6, D7, D9; the values of engine/reference/freezing.py)
-FREEZING_CURVES = ("linear", "exponential", "table", "anderson_tice")
+#: (spec 041, D10: "retention", that of the hydraulic property of the material)
+FREEZING_CURVES = ("linear", "exponential", "table", "anderson_tice", "retention")
+#: where the water content comes from (spec 041, D10): given, or the flow of the stage
+CONTENT_GIVEN, CONTENT_FLOW = "given", "flow"
+CONTENT_SOURCES = (CONTENT_GIVEN, CONTENT_FLOW)
 FREEZING_CAPACITIES = ("constant", "components")
 FREEZING_LAWS = ("", "johansen", "cote_konrad")
 FREEZING_TEXTURES = ("coarse", "fine")
@@ -1630,6 +1662,9 @@ class FreezingWater:
     #: of the particles, and the specific surface of Anderson and Tice's curve
     quartz: float | None = None
     surface: float | None = None
+    #: spec 041 (D10): with "flow", ``content`` is None and each element has that of
+    #: the flow of the stage
+    content_source: str = CONTENT_GIVEN
 
 
 @dataclass(frozen=True)
@@ -1738,6 +1773,10 @@ class ThermalCondition:
     maximum: float | None = None
     difference: float | None = None
     climate: str | None = None
+    #: the value of each stage at the end of the span of a temperature (spec 041, D9):
+    #: between ``values`` at its start and these it is linear in the length; empty:
+    #: the same value along the span
+    end_values: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -2037,6 +2076,7 @@ def _crack_problems(m: Model, add) -> None:
     """The tension cracks (spec 020, D2, D3): open lines with x strictly
     monotonic; their water, of a crack that exists, once, with its values."""
     lines = {b.id for b in m.boundaries if b.kind == TENSION_CRACK}
+    kinds = {x.id: x.kind for x in m.water_surfaces}
     for b in m.boundaries:
         if b.kind != TENSION_CRACK or not all(_point(v) for v in b.vertices):
             continue
@@ -2071,6 +2111,13 @@ def _crack_problems(m: Model, add) -> None:
             add("crack", where, "a depth that does nothing (rule 7)")
         if c.water != CRACK_PERCENT and c.percent != 100.0:
             add("crack", where, "a percentage that does nothing (rule 7)")
+        wanted = CRACK_SURFACE_KINDS.get(c.water)
+        if wanted is None:
+            if c.surface is not None:
+                add("crack", where, "a water surface that does nothing (rule 7)")
+        elif c.surface is None or kinds.get(c.surface) != wanted:
+            add("crack", where, f"filled up to a water surface of kind {wanted!r} needs one, not "
+                                f"{c.surface!r} (spec 041, D3)")
 
 
 def _material_problems(m: Model, add) -> None:
@@ -2758,6 +2805,8 @@ def _ssr_problems(m: Model, add) -> None:
 #: the water fields of a material and the methods they belong to: a value
 #: given to a method that does not read it is an entry that does nothing
 #: (rule 7)
+#: the kind of the surface of a crack filled up to one (spec 041, D3)
+CRACK_SURFACE_KINDS = {CRACK_WATER_TABLE: "water_table", CRACK_PIEZOMETRIC: "piezometric"}
 _SURFACE_METHODS = (WATER_TABLE, PIEZOMETRIC)
 _WATER_DEFAULTS = (("water_surfaces", (), _SURFACE_METHODS), ("hu", None, _SURFACE_METHODS),
                    ("auto_hu", False, _SURFACE_METHODS), ("ru", 0.0, (PORE_RU,)),
@@ -2786,6 +2835,15 @@ def _consolidation_problems(m: Model, add) -> None:
     for k, s in enumerate(m.stages):
         if isinstance(s, Stage) and not isinstance(s.consolidation, bool):
             add("consolidation", f"stage {k} ({s.id!r})", "consolidation is true or false")
+        if isinstance(s, Stage):
+            where = f"stage {k} ({s.id!r})"
+            if not _finite(s.initial_excess):
+                add("consolidation", where, f"the initial excess {s.initial_excess!r} is not a "
+                                            "finite number (kPa)")
+            elif s.initial_excess != 0.0 and s.consolidation is not True:
+                add("consolidation", where, "an initial excess of pore pressure does nothing in a "
+                                            "stage that is not a consolidation (rule 7; spec 041, "
+                                            "D6)")
     th = m.solver.theta if isinstance(m.solver, SolverSettings) else None
     if th is not None and not (_finite(th) and 0.5 <= th <= 1.0):
         add("consolidation", "solver, theta", f"theta {th!r} is not in [1/2, 1] (Zienkiewicz "
@@ -2956,6 +3014,11 @@ def hydraulic_problems(h: Hydraulic) -> list[str]:
         out.append(f"wc_n = {h.wc_n!r} is not > 1")
     if _finite(h.mv) and h.mv < 0.0:
         out.append(f"mv = {h.mv!r} is not >= 0")
+    if h.mv_source not in MV_SOURCES:
+        out.append(f"the source of mv {h.mv_source!r} is not one of {MV_SOURCES}")
+    elif h.mv_source == MV_ELASTICITY and h.mv is not None:
+        out.append("mv does nothing when it comes from the elasticity of the material (rule 7; "
+                   "spec 041, D5)")
     return out
 
 
@@ -3025,7 +3088,16 @@ def _flow_problems(m: Model, add) -> None:
                     "'pressure_head' needs it)")
         elif f.initial_pressure_head is not None:
             add("flow", "flow, initial_pressure_head",
-                "does nothing with the initial field 'steady' (rule 7)")
+                f"does nothing with the initial field {f.initial!r} (rule 7)")
+        if f.initial == "water_table":
+            if not any(x.id == f.initial_surface and x.kind == "water_table"
+                       for x in m.water_surfaces):
+                add("flow", "flow, initial_surface",
+                    f"{f.initial_surface!r} is not a water table of the model (the initial field "
+                    "'water_table' needs one; spec 041, D18)")
+        elif f.initial_surface is not None:
+            add("flow", "flow, initial_surface",
+                f"does nothing with the initial field {f.initial!r} (rule 7)")
         if not (_int(f.time_steps) and f.time_steps >= 0):
             add("flow", "flow, time_steps", f"{f.time_steps!r} is not an integer >= 0 (0: the "
                                             "core's automatic number)")

@@ -46,7 +46,8 @@ def hydraulic_property_set(ws, material: str, project_id: Optional[str] = None,
                            vg_m: Optional[float] = None, user_curve: Optional[list] = None,
                            wc_sat: Optional[float] = None, wc_res: Optional[float] = None,
                            wc_alpha: Optional[float] = None, wc_n: Optional[float] = None,
-                           mv: Optional[float] = None, clear: bool = False) -> dict:
+                           mv: Optional[float] = None, clear: bool = False,
+                           mv_source: Optional[str] = None) -> dict:
     """The hydraulic property of a material for the flow: Ks (m/s, no
     default), K2/K1 (1) and the angle of K1 from x (degrees, anticlockwise,
     0), the permeability function k(psi) ``model`` ("constant", the default:
@@ -60,8 +61,11 @@ def hydraulic_property_set(ws, material: str, project_id: Optional[str] = None,
     flow or a chi: wc_sat (theta_s), wc_res (theta_r), and wc_alpha (1/m)
     and wc_n of its own when the function is not "van_genuchten" (with it,
     vg_alpha, vg_n and vg_m are the retention's); mv (1/kPa), the
-    coefficient of volume compressibility of a transient (Ss = gamma_w mv).
-    None of them has a default. ``clear``: the material has no hydraulic
+    coefficient of volume compressibility of a transient (Ss = gamma_w mv),
+    or ``mv_source`` "elasticity", which takes it from the material: 1/E_oed
+    + n/K_w (spec 041, D5; refused when its stiffness changes with the stress
+    or the depth; "given" by default). None of them has a default; without the
+    retention a material of a transient must stay saturated. ``clear``: the material has no hydraulic
     property any more."""
     mat = coerce_value(material, str, "material")
     args = dict(ks=ks, k2_k1=k2_k1, angle=angle, kr_min=kr_min, bc_lambda=bc_lambda,
@@ -74,6 +78,11 @@ def hydraulic_property_set(ws, material: str, project_id: Optional[str] = None,
         if name not in md.K_PSI_MODELS:
             raise unknown("permeability function", name, list(md.K_PSI_MODELS))
         changes["model"] = name
+    if mv_source is not None:
+        name = coerce_value(mv_source, str, "mv_source")
+        if name not in md.MV_SOURCES:
+            raise unknown("source of mv", name, list(md.MV_SOURCES))
+        changes["mv_source"] = name
     if user_curve is not None:
         pts = points(user_curve, "user_curve")
         changes["user_curve"] = tuple((float(a), float(b)) for a, b in pts)
@@ -163,7 +172,8 @@ def flow_settings(ws, project_id: Optional[str] = None, tolerance: Optional[floa
                   transient: Optional[bool] = None, initial: Optional[str] = None,
                   initial_pressure_head: Optional[float] = None,
                   time_steps: Optional[int] = None,
-                  step_iterations: Optional[int] = None) -> dict:
+                  step_iterations: Optional[int] = None,
+                  initial_surface: Optional[str] = None) -> dict:
     """The settings of the flow: the tolerance on the change of the heads
     (m, 1e-4), the passes of the Picard loop (200), its relaxation (0.05 to
     1, 0.5) and how many times a node of a seepage face may switch
@@ -172,11 +182,12 @@ def flow_settings(ws, project_id: Optional[str] = None, tolerance: Optional[floa
     steady flow; true: each stage evolves over its time, stage_time's, from
     the head at the end of the stage before), ``initial``, the field it
     starts from ("steady", the steady flow of the conditions of the first
-    stage, the default; or "pressure_head", a uniform
-    ``initial_pressure_head`` in m), ``time_steps`` of a stage (0: the
+    stage, the default; "pressure_head", a uniform
+    ``initial_pressure_head`` in m; or "water_table", the head of the water
+    table ``initial_surface``, which must cover the flow), ``time_steps`` of a stage (0: the
     core's automatic number) and ``step_iterations``, the Picard passes of
-    a time step (30). Every material of a transient needs its retention and
-    its mv (hydraulic_property_set). Without arguments it changes nothing
+    a time step (30). Every material of a transient needs its mv, and its
+    retention unless it stays saturated (hydraulic_property_set). Without arguments it changes nothing
     and returns them."""
     ints = ("max_iterations", "max_switches", "time_steps", "step_iterations")
     given = {k: coerce_value(v, int if k in ints else float, k)
@@ -192,8 +203,12 @@ def flow_settings(ws, project_id: Optional[str] = None, tolerance: Optional[floa
         if name not in md.FLOW_INITIALS:
             raise unknown("initial field", name, list(md.FLOW_INITIALS))
         given["initial"] = name
-        if name == "steady" and "initial_pressure_head" not in given:
+        if name != "pressure_head" and "initial_pressure_head" not in given:
             given["initial_pressure_head"] = None
+        if name != "water_table":
+            given["initial_surface"] = None
+    if initial_surface is not None:
+        given["initial_surface"] = coerce_value(initial_surface, str, "initial_surface")
     if coerce_value(core_switches, bool, "core_switches"):
         if "max_switches" in given:
             raise InvalidArgument(say("fem.flow.switches_twice"))

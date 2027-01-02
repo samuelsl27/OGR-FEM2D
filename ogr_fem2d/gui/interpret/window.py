@@ -219,7 +219,8 @@ INTERPRET_MENUS = (("Results", ("contour_options", "absolute", "-", "range_" + d
                    ("Bolts", ("bolt_forces", "bolt_table")),
                    ("Joints", ("joint_values", "joint_table", "show_joint_states", "-",
                                "ubiquitous")),
-                   ("Flow", ("flow_field", "show_flow", "flow_results")),
+                   ("Flow", ("flow_field", "show_flow", "flow_results", "-",
+                             "consolidation_results")),
                    ("Heat", ("heat_results",)),
                    ("Statistics", tuple("statistic_" + k for k, _t in STATISTIC_NAMES)
                     + ("three_sigma", "-", "statistics_summary", "sensitivity_plot", "-",
@@ -776,6 +777,8 @@ class InterpretWindow(QMainWindow):
         # spec 017 (T12): the flow
         self._mk("show_flow", "Flow Lines and Free Surface", self.act_show_flow).setCheckable(True)
         self._mk("flow_results", "Flow of the Stage...", self.act_flow_results)
+        # spec 041 (D7): the degree of consolidation
+        self._mk("consolidation_results", "Consolidation...", self.act_consolidation_results)
         self._mk("flow_field", "Total Head",
                  lambda _c=False: self.set_quantity("total_head"))      # spec 040, D29
         # spec 029 (T9): the heat
@@ -1031,6 +1034,11 @@ class InterpretWindow(QMainWindow):
         from ogr_ui import disabled_reasons
         disabled_reasons.gate(self._actions["flow_field"], fl.uses_flow(m), tr(
             "This model has no flow: Water > Flow Settings, then Compute."))
+        from ...model import translate
+        disabled_reasons.gate(
+            self._actions["consolidation_results"], translate.consolidates(m),
+            tr("This model is not coupled to its pore water: Analysis > Stages makes a stage a "
+               "consolidation, and Groundwater > Drainage and Pore Water a material undrained."))
         # the heat (spec 029, T9): its quantities, on the elements of its domain
         from ...results import thermal as rthermal
         if m.thermal.enabled:
@@ -1303,6 +1311,17 @@ class InterpretWindow(QMainWindow):
         except OgrApiError as err:
             return self._said(err)
         FlowRunDialog({"stages": [got]}, self, self.session.model, of_results=True).exec()
+        return None
+
+    def act_consolidation_results(self) -> Optional[str]:
+        """The coupling to the pore water of every stage and its degree of
+        consolidation (spec 041, D7), in a table to read."""
+        from ..dialogs.consolidation import ConsolidationDialog
+        try:
+            got = self.session.call("consolidation_results", allow_invalid=True)
+        except OgrApiError as err:
+            return self._said(err)
+        ConsolidationDialog(got, self.session.model, self).exec()
         return None
 
     def act_heat_results(self) -> Optional[str]:

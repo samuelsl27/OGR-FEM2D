@@ -35,7 +35,7 @@
 
 ## Resumen
 
-**522 entradas**, **160 abiertas**, 129 resueltas y 233 cerradas sin hacer (todas se conservan). **201 de las
+**525 entradas**, **152 abiertas**, 140 resueltas y 233 cerradas sin hacer (todas se conservan). **200 de las
 274 fichas** no tienen todavía caso de validación (§«Fichas»).
 
 **El plan de cierre, aprobado por la propietaria el 2026-12-17** ([`plan-de-cierre.md`](plan-de-cierre.md)): cada
@@ -120,7 +120,7 @@ el plan de desarrollo desfasado y la columna «Estado» del índice de fichas, q
 
 Una entrada puede estar en varios. Lo resuelto no se lista aquí (sí en el detalle).
 
-### Núcleo (OGR-Core) u OGR-GUI (23)
+### Núcleo (OGR-Core) u OGR-GUI (22)
 
 Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08, 006-11, 009-09, 017-07, 017-11, 017-14,
 017-15, 032-12, 034-08 y 034-09, y desde la v0.2.41 lo de 018-09: falta usarlo aquí. Lo de 011-15 está medido.
@@ -146,7 +146,6 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [027-05](#p-027-05) | Las estimas puntuales al núcleo | núcleo (OGR-Core); decisión de la propietaria. |
 | [027-08](#p-027-08) | Fuentes no presentes | fuente. La de `correlate_pair`, del núcleo. |
 | [032-12](#p-032-12) | El hijo de un trabajo en el programa congelado | núcleo (OGR-Core). |
-| [034-05](#p-034-05) | El contenido de agua desde el flujo | caso de validación. Haría falta el θ de cada fase del flujo del núcleo, que ya existe en el transitorio no saturado de… |
 | [034-08](#p-034-08) | Con flujo transitorio, la velocidad es la del final de la fase | núcleo (OGR-Core), que solo da la velocidad al final de cada fase. |
 | [034-09](#p-034-09) | Advección con cuadriláteros | núcleo (OGR-Core: el flujo solo admite triángulos lineales). |
 | [037-02](#p-037-02) | La propuesta a OGR-GUI, por llevar | OGR-GUI (biblioteca compartida, que no es OGR-Core); decisión de la propietaria. |
@@ -173,7 +172,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [032-03](#p-032-03) | El `.msi` tiene dos comprobaciones pendientes | plataforma/CI; decisión de la propietaria (el idioma). |
 | [032-04](#p-032-04) | macOS y Linux sin correr en la CI | plataforma/CI; decisión de la propietaria (subir una etiqueta o lanzarlo a mano). |
 
-### Decisión de la propietaria (55)
+### Decisión de la propietaria (52)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -191,10 +190,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [016-02](#p-016-02) | El SSR del caso 037, sin medir | decisión de la propietaria; caso de validación (la ficha no da la rigidez J); fuente (Borges y Cardoso 2002, copia bajo… |
 | [016-06](#p-016-06) | La presión de agua en la interfaz | fuente; decisión de la propietaria. |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
-| [019-10](#p-019-10) | U (grado de consolidación) como resultado | decisión de la propietaria. |
-| [019-12](#p-019-12) | Término S ∂pₛ/∂t omitido | fuente; decisión de la propietaria. |
 | [020-01](#p-020-01) | La curva potencial en Rust | Rust; decisión de la propietaria. |
-| [020-03](#p-020-03) | Agua de la grieta por nivel freático o piezométrica | caso de validación; decisión de la propietaria. |
 | [020-10](#p-020-10) | Clavos (SLP-99) | caso de validación; decisión de la propietaria. |
 | [022-01](#p-022-01) | Las zapatas 063 y 064 fuera de tolerancia | caso de validación; fuente (las mallas de Duncan y Chang 1970, y la tensión inicial que la fuente no da); decisión de l… |
 | [022-07](#p-022-07) | La anisótropa y Duncan-Chang en Rust | Rust; decisión de la propietaria. |
@@ -225,7 +221,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [040-03](#p-040-03) | Lo que se pide a OGR-GUI: Enter vacío, el error de una casilla y las cifras | decisión de la propietaria (enviar el pedido). |
 | [053-01](#p-053-01) | La roca diaclasada: un plano abierto conserva la cohesión y no recuerda su hueco | decisión de la propietaria. |
 
-### Una fuente que falta (60)
+### Una fuente que falta (59)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -256,7 +252,6 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [017-02](#p-017-02) | VER-GW-04 (presa con dren de pie) deja de ser caso de cierre | fuente (Harr 1990; Raudkivi y Callander 1976); caso de validación. |
 | [017-03](#p-017-03) | VER-GW-12, -13 y -16, sin hacer | fuente (Vedernikov 1934, en Harr 1990; Davis y DeWiest 1966, Dupuit); caso de validación. |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
-| [019-12](#p-019-12) | Término S ∂pₛ/∂t omitido | fuente; decisión de la propietaria. |
 | [020-05](#p-020-05) | El dominio del pseudoestático | caso de validación; fuente (Kontoe, Pelecanos y Potts 2013, leído solo por su resumen). |
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
 | [020-14](#p-020-14) | Fuentes no conseguidas | fuente. |
@@ -291,7 +286,7 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [040-04](#p-040-04) | Valores típicos de la pérdida de volumen | fuente (Peck 1969; Mair et al. 1993). |
 | [053-03](#p-053-03) | Lo demás que la junta abierta dejó fuera | fuente; decisión de la propietaria. |
 
-### Un caso de validación (52)
+### Un caso de validación (45)
 
 | Id | Qué | Depende de |
 |---|---|---|
@@ -311,12 +306,8 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [017-02](#p-017-02) | VER-GW-04 (presa con dren de pie) deja de ser caso de cierre | fuente (Harr 1990; Raudkivi y Callander 1976); caso de validación. |
 | [017-03](#p-017-03) | VER-GW-12, -13 y -16, sin hacer | fuente (Vedernikov 1934, en Harr 1990; Davis y DeWiest 1966, Dupuit); caso de validación. |
 | [017-05](#p-017-05) | El caso 041 (SLP-36), comparación incompleta | caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo). |
-| [018-04](#p-018-04) | El almacenamiento derivado de la elasticidad | caso de validación. |
 | [018-13](#p-018-13) | El caso 047 (SLP-67), en `PENDING` | caso de validación (Huang y Jia 2009 no publican ks, θ(ψ) ni Ss). |
 | [019-01](#p-019-01) | CON-03 (Booker), por deducir | fuente (Booker 1974); caso de validación (deducir la solución); decisión de la propietaria. |
-| [019-03](#p-019-03) | Consolidación desacoplada | caso de validación. |
-| [019-07](#p-019-07) | Cavitación, exceso inicial impuesto y caudal impuesto del exceso | caso de validación. |
-| [020-03](#p-020-03) | Agua de la grieta por nivel freático o piezométrica | caso de validación; decisión de la propietaria. |
 | [020-05](#p-020-05) | El dominio del pseudoestático | caso de validación; fuente (Kontoe, Pelecanos y Potts 2013, leído solo por su resumen). |
 | [020-07](#p-020-07) | Propiedades variables | caso de validación. |
 | [020-09](#p-020-09) | Fichas de la familia no cerradas | fuente; caso de validación. |
@@ -334,26 +325,22 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [026-07](#p-026-07) | Hostun (068 G, VER-CNS-01 D4 y D5) | fuente; caso de validación. |
 | [027-02](#p-027-02) | Variables no admitidas | caso de validación; fuente. |
 | [028-12](#p-028-12) | DYN-05, DYN-06 y DYN-07 | caso de validación. |
-| [029-03](#p-029-03) | Temperatura que varía a lo largo de un contorno | caso de validación. |
 | [029-08](#p-029-08) | Dispersividad | fuente; caso de validación. |
 | [031-05](#p-031-05) | XFEM con cuadriláteros | caso de validación. |
 | [032-08](#p-032-08) | Casos 037, 063 y 064 pendientes | caso de validación (fijar una malla); decisión de la propietaria. |
 | [033-04](#p-033-04) | de Vries y Johansen para turbas | fuente (Farouki, 1981, por conseguir); caso de validación. |
 | [033-12](#p-033-12) | VER-THM-06 | fuente (Coutts y Konrad, 1994, de pago); caso de validación. |
 | [034-03](#p-034-03) | Dispersividad térmica (duda 4) | caso de validación; fuente: el manual de SUTRA (Voss y Provost, 2002, USGS WRI 02-4231), por conseguir. |
-| [034-04](#p-034-04) | Curva de agua no congelada desde la curva de retención | caso de validación. |
-| [034-05](#p-034-05) | El contenido de agua desde el flujo | caso de validación. Haría falta el θ de cada fase del flujo del núcleo, que ya existe en el transitorio no saturado de… |
 | [037-08](#p-037-08) | Lo físico que falta en los diálogos | decisión de la propietaria (en qué spec); fuente o caso de validación según el caso. Las juntas con agua dependen de la… |
 | [036-08](#p-036-08) | La junta plástica junto a un elemento acoplado | decisión de la propietaria; caso de validación. |
 | [036-09](#p-036-09) | Contornos dinámicos sobre el lado de un elemento cortado | caso de validación. |
 | [036-10](#p-036-10) | XFEM con deformación térmica | caso de validación. |
 
-### Nada: solo tiempo (57)
+### Nada: solo tiempo (58)
 
 | Id | Qué | Depende de |
 |---|---|---|
 | [004-06](#p-004-06) | Un punto sobre la cuerda de un arco cuenta como fuera de la región | nada (solo tiempo). |
-| [010-11](#p-010-11) | El embalse en un lado que el nivel corta | nada (solo tiempo). |
 | [012-07](#p-012-07) | Una mutación sin escribir | nada (solo tiempo). |
 | [017-05](#p-017-05) | El caso 041 (SLP-36), comparación incompleta | caso de validación (k, k(ψ) y las condiciones no están documentados); nada (solo tiempo). |
 | [017-14](#p-017-14) | La sección de descarga con superficie libre no conserva la masa | nada; núcleo (kr por elemento). |
@@ -385,6 +372,8 @@ Desde la v0.2.42 (FEM2D v0.0.199) el núcleo ya da lo de INF-05, 004-08, 006-08,
 | [038-08](#p-038-08) | Dibujar una red de miles de juntas crece con el cuadrado | nada (solo tiempo). |
 | [040-01](#p-040-01) | El campo gravitatorio con la superficie real es lento | nada (solo tiempo). |
 | [040-02](#p-040-02) | La reducción de resistencia de EJ-UNS-01, sin medir | nada (repetirlo con el equipo libre). |
+| [041-02](#p-041-02) | El mv de la elasticidad con E variable con la profundidad | nada (solo tiempo). |
+| [041-03](#p-041-03) | El θ del flujo cambia de golpe entre fases del calor | nada (solo tiempo). |
 | [053-02](#p-053-02) | Con ks = 0, una junta comprimida que entra con más corte del que resiste pierde la compresión | nada (solo tiempo). |
 
 ## Operativo (2026-12-16)
@@ -1676,8 +1665,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `spec.md`, D3; `tasks.md`, T9; `CHANGELOG_v0.0.32.md`, T9.
 
 <a id="p-010-11"></a>
-#### 010-11. El embalse en un lado que el nivel corta
+#### 010-11. El embalse en un lado que el nivel corta (resuelto en spec 041, v0.0.209)
 
+- **Hecho (v0.0.209, 2027-01-02)**: el lado se parte donde el nivel lo corta y se integra exacto, también curvo, en axisimetría y cortado por XFEM (D2). La aproximación era peor de lo anotado: un lado con el punto medio seco no cargaba nada. Ningún caso se mueve.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: una integración exacta.
 - **Por qué quedó fuera**: «Un lado que el nivel corta lleva la presión de sus extremos, una aproximación que la malla afina».
@@ -2816,8 +2806,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `pedido_ogr_core_018.md`; `CHANGELOG_v0.0.73.md`.
 
 <a id="p-018-04"></a>
-#### 018-04. El almacenamiento derivado de la elasticidad
+#### 018-04. El almacenamiento derivado de la elasticidad (resuelto en spec 041, v0.0.210)
 
+- **Hecho (v0.0.210, 2027-01-02)**: mv = 1/Eoed + n/Kw con el E y el ν del material (D5). El caso 099 (CON-07) cumple frente a Terzaghi. Con E variable con la profundidad se niega ([041-02](#p-041-02)).
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: la consolidación desacoplada. La 019 lo dejó fuera también (019 D18: «sin un caso con referencia, sigue fuera»).
 - **Por qué quedó fuera**: D10, «a la 019. Es consolidación».
@@ -2866,6 +2857,7 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Revisado (2026-12-29, por encargo de la propietaria)**: EJ-UNS-01 pide empezar un transitorio desde un nivel
   freático. Eso no necesita el núcleo y entra en la spec 041 (D18, T23). El campo **por material** sigue cerrado
   (análisis de la reproducción, §7, D-C).
+- **Hecho en parte (v0.0.212, 2027-01-02)**: un transitorio puede partir de un nivel freático del modelo (041, D18). El campo por material sigue cerrado.
 - **Qué falta**: un campo inicial por material (seco, presión, Ru, rejilla o interpolada, como la referencia).
 - **Por qué quedó fuera**: D5, «ningún caso».
 - **Depende de**: núcleo (no lo tiene); caso de validación.
@@ -3007,8 +2999,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D18, «Fuera de alcance», duda 9).
 
 <a id="p-019-03"></a>
-#### 019-03. Consolidación desacoplada
+#### 019-03. Consolidación desacoplada (resuelto en spec 041, v0.0.210)
 
+- **Hecho (v0.0.210, 2027-01-02)**: con 018-04 (D5): el flujo transitorio con ese mv, caso 099. CON-08 y los modelos 2a y 3a de STR-32 son comparaciones y no se han montado.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Los enfoques desacoplados de la consolidación.
 - **Por qué quedó fuera**: La D10 de la 018 la mandaba a la 019, pero «sin un caso con referencia, sigue fuera». Las fichas son solo una comparación interna.
@@ -3051,8 +3044,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D5, D18).
 
 <a id="p-019-07"></a>
-#### 019-07. Cavitación, exceso inicial impuesto y caudal impuesto del exceso
+#### 019-07. Cavitación, exceso inicial impuesto y caudal impuesto del exceso (resuelto en spec 041, v0.0.210)
 
+- **Hecho (v0.0.210, 2027-01-02)**: el exceso inicial, uniforme, en una fase de consolidación (D6). La cavitación y el caudal impuesto del exceso se cierran sin hacer: ningún caso los pide y no tienen fuente.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Tres cosas:
   - el corte del exceso por cavitación;
@@ -3087,8 +3081,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` («Fuera de alcance», D18); `spec/completed/036-…/spec.md` (duda 2).
 
 <a id="p-019-10"></a>
-#### 019-10. U (grado de consolidación) como resultado
+#### 019-10. U (grado de consolidación) como resultado (resuelto en spec 041, v0.0.210)
 
+- **Hecho (v0.0.210, 2027-01-02)**: U por disipación del exceso en cada consolidación (D7), en la consulta, el informe y la API.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Dar el grado de consolidación U como magnitud de resultados.
 - **Por qué quedó fuera**: «depende de un asiento de referencia; lo calculan los casos».
@@ -3111,8 +3106,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `019-…/spec.md` (D10, D18, «Consecuencias»).
 
 <a id="p-019-12"></a>
-#### 019-12. Término S ∂pₛ/∂t omitido
+#### 019-12. Término S ∂pₛ/∂t omitido (resuelto en spec 041, v0.0.210)
 
+- **Hecho (v0.0.210, 2027-01-02)**: el término entra en la continuidad (D8). Sin él, una columna sellada con Kw finito cambiaba su presión total. Con agua incompresible, los mismos bits.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: El término del agua de la fase que cambia dentro de una fase de consolidación.
 - **Por qué quedó fuera**: Se omite porque es exacto con S = 0 (el defecto). Con Kw dado, no es exacto.
@@ -3211,8 +3207,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: `020-…/spec.md` (D2, D21).
 
 <a id="p-020-03"></a>
-#### 020-03. Agua de la grieta por nivel freático o piezométrica
+#### 020-03. Agua de la grieta por nivel freático o piezométrica (resuelto en spec 041, v0.0.209)
 
+- **Hecho (v0.0.209, 2027-01-02)**: los dos modos, con la superficie que la grieta nombra (D3); vienen también de un `.ogr`.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: Que el agua de la grieta siga el nivel freático o una piezométrica.
 - **Por qué quedó fuera**: «el nivel freático y la piezométrica del núcleo, fuera». Al abrir un `.ogr` de Slip2D, «No viene, y se dice».
@@ -4534,8 +4531,9 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
 - **Dónde está anotado**: spec.md, cabecera del cierre.
 
 <a id="p-029-03"></a>
-#### 029-03. Temperatura que varía a lo largo de un contorno
+#### 029-03. Temperatura que varía a lo largo de un contorno (resuelto en spec 041, v0.0.211)
 
+- **Hecho (v0.0.211, 2027-01-02)**: un valor al principio del tramo y otro al final, lineal con la longitud (D9), con el campo lineal exacto.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: imponer una temperatura que varíe a lo largo de un tramo.
 - **Por qué quedó fuera**: RF-5 y D7, «Fuera»; «Solo la pide THM-02, que es una comparación».
@@ -4552,6 +4550,10 @@ Cada entrada con sus campos; las rutas, desde la raíz del repositorio.
   y la temperatura del nudo depende de la malla y no es la de la pared. EJ-THM-01 se mide en la spec 041 con los
   tubos dibujados como huecos (D19, T24), y así se ve si la diferencia del lateral (N6) viene de la cortina continua
   (análisis de la reproducción, §7, D-C).
+- **Medido (2027-01-02, spec 041, D19)**: con los 47 tubos como huecos, el lateral da 1.5–1.6 y 2.6 m a los 80 y 130 días, y el
+  programa de referencia 1.52 y 2.59. El exceso del lateral venía de la cortina continua. En la clave da 2.2–2.3 y
+  3.2–3.3 m (2.03 y 3.06). A los 30 días la cortina aún no ha cerrado a media distancia entre dos tubos (y = 1 m): 0 m,
+  frente a 0.59; en el propio tubo, 0.60. Es una comparación. Sigue cerrado.
 - **Qué falta**: convección en un vértice; hoy solo hay convección en tramos.
 - **Por qué quedó fuera**: D14, «Fuera … Su caso (EJ-THM-01) es de la 030». Ni la 030 ni la 033 lo hicieron: la 033 deja EJ-THM-01 fuera en su D23.
 - **Depende de**: caso de validación.
@@ -5437,8 +5439,9 @@ Lo que D19 deja fuera, con todo su detalle:
 - **Dónde está anotado**: spec.md, hallazgos y D19; `00_LEEME.md`, §13; antes, 029 D26.
 
 <a id="p-034-04"></a>
-#### 034-04. Curva de agua no congelada desde la curva de retención
+#### 034-04. Curva de agua no congelada desde la curva de retención (resuelto en spec 041, v0.0.211)
 
+- **Hecho (v0.0.211, 2027-01-02)**: la curva `retention` (D10), comprobada punto a punto con las ecs. 17 y 19, que están en el §4 de la fuente y no en el §2.
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: el método que T12 (ec. 3.30) llama «a partir del contenido de agua»: la temperatura de fusión con succión, T* = T_m + g T_m ψ_w0/L_f (ec. 17), y ψ(T) = ψ_w0 + L_f (T − T*)/(g T*) (ec. 19), con van Genuchten.
 - **Por qué quedó fuera**: D19, «ningún caso las mueve».
@@ -5448,8 +5451,9 @@ Lo que D19 deja fuera, con todo su detalle:
 - **Dónde está anotado**: spec.md, D19; 033, D10 y D23; `00_LEEME.md`, §13 (fila de Dall'Amico et al., 2011).
 
 <a id="p-034-05"></a>
-#### 034-05. El contenido de agua desde el flujo
+#### 034-05. El contenido de agua desde el flujo (resuelto en spec 041, v0.0.211)
 
+- **Hecho (v0.0.211, 2027-01-02)**: θ de cada elemento, del flujo de la fase (D10). Es el mismo durante toda la fase ([041-03](#p-041-03)).
 - **Plan (2026-12-17)**: spec 041, agua, consolidación y térmico (`spec/plan-de-cierre.md`, §1).
 - **Qué falta**: tomar θ y S_r del flujo (017 y 018) en lugar de darlos constantes por material (033, D10: porosidad, θ ≤ n y ρ_d).
 - **Por qué quedó fuera**: D19, «ningún caso las mueve (en THM-07 el agua "del flujo" no cambia nada: capacidad y k constantes)».
@@ -6133,6 +6137,39 @@ Además de D19:
 - **Casos/fichas que lo piden**: ninguno.
 - **Dónde está anotado**: 040, D33 y duda 6.
 
+### Spec 041 — Agua, consolidación y térmico (`spec/completed/041-agua-consolidacion-y-termico/`)
+
+<a id="p-041-01"></a>
+#### 041-01. La retención que se exigía en un transitorio saturado (I-60) (resuelto en spec 041, v0.0.212)
+
+- **Hecho (v0.0.212, 2027-01-02)**: un material que no se desatura no la necesita (D17). Si al empezar o al final de una fase tiene succión, el cálculo se niega y la pide.
+- **Qué faltaba**: montar GW-17 sin inventar una retención que no cambia el resultado. La reproducción la puso bajo 034-04 y 034-05, que son otra cosa.
+- **Depende de**: nada (solo tiempo).
+- **Casos/fichas que lo piden**: GW-17 (caso 043).
+- **Dónde está anotado**: 041 `spec.md`, D17.
+
+<a id="p-041-02"></a>
+#### 041-02. El mv de la elasticidad con E variable con la profundidad
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Qué falta**: un almacenamiento por elemento en el flujo transitorio cuando E varía con la profundidad. Hoy se niega, y el mv se da a mano.
+- **Por qué quedó fuera**: el núcleo admite un almacenamiento por elemento, pero las propiedades del flujo van aquí por material, y todo lo que lee el resultado las busca así.
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: el mv de la elasticidad con E constante (D5, caso 099).
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: 041 `spec.md`, D5.
+
+<a id="p-041-03"></a>
+#### 041-03. El θ del flujo cambia de golpe entre fases del calor
+
+- **Plan**: sin spec asignada (anotada el 2027-01-02).
+- **Qué falta**: que el contenido de agua que toma el calor cambie dentro de la fase, con el agua que entra y su calor. Hoy es el del final del flujo de la fase, igual en toda ella, y el cambio de una fase a otra no es un flujo de calor. Se dice con el resultado.
+- **Por qué quedó fuera**: pide el flujo en cada paso del calor; ningún caso lo mueve.
+- **Depende de**: nada (solo tiempo).
+- **Lo que ya hay**: θ por elemento en el motor térmico (D10) y la advección de la 034.
+- **Casos/fichas que lo piden**: ninguno.
+- **Dónde está anotado**: 041 `spec.md`, D10; `docs/motor/termico.md`.
+
 ### Spec 053 — La junta que se abre y se cierra (`spec/completed/053-junta-que-se-abre/`)
 
 <a id="p-053-01"></a>
@@ -6702,7 +6739,7 @@ Lo que cada lectura encontró común a varias specs (los identificadores enlazan
 ## Fichas
 
 Las fichas de `Referencias/Ejemplos/Casos_por_problema` (transcritas del manual de un programa de
-referencia; no son fuente) son los candidatos a caso de validación. **Estado real al 2026-12-16**, cruzando
+referencia; no son fuente) son los candidatos a caso de validación. **Estado real al 2026-12-16** (y con el caso 099, del 2027-01-02), cruzando
 cada ficha con el campo `ficha` de los `esperado.json` y la «Ficha de trabajo» de los `caso.md` de
 `validacion/casos`:
 
@@ -6713,7 +6750,7 @@ cada ficha con el campo `ficha` de los `esperado.json` y la «Ficha de trabajo»
 | EJ-THM | 8 | 0 | 8 |
 | EJ-UNS | 1 | 0 | 1 |
 | VER-CNS | 1 | 1 | 0 |
-| VER-CON | 11 | 5 | 6 |
+| VER-CON | 11 | 6 | 5 |
 | VER-DYN | 18 | 5 | 13 |
 | VER-GW | 23 | 7 | 16 |
 | VER-JNT | 23 | 1 | 22 |
@@ -6721,7 +6758,7 @@ cada ficha con el campo `ficha` de los `esperado.json` y la «Ficha de trabajo»
 | VER-STR | 32 | 23 | 9 |
 | VER-THM | 16 | 10 | 6 |
 | VER-XFM | 16 | 0 | 16 |
-| **Total** | **274** | **73** | **201** |
+| **Total** | **274** | **74** | **200** |
 
 ### Lo que las fichas con caso dicen que falta
 
@@ -6795,13 +6832,12 @@ Para elegir el siguiente caso: la función que piden está en la tabla maestra d
 |---|---|
 | EJ-UNS-01 | Effect of Concentrated Rainfall on Slope Stability (with the reference program) |
 
-#### VER-CON (6)
+#### VER-CON (5)
 
 | Ficha | Título |
 |---|---|
 | VER-CON-03 | Flexible Strip Footing on Finite Layer |
 | VER-CON-06 | Strip Footing with Associated and Non-associated Flow Rules |
-| VER-CON-07 | Uncoupled One-Dimensional Consolidation |
 | VER-CON-08 | Uncoupled Two-Dimensional Consolidation |
 | VER-CON-10 | Porous Medium Consolidation with Liakpolous's Experiment |
 | VER-CON-11 | Unit Weights under Different Soil Conditions |

@@ -400,8 +400,8 @@ ES = {
     'at (%.5g, %.5g) %s': 'en (%.5g, %.5g) %s',
     '{where} must be {{"insert": index}} or {{"delete": index}}.':
         '{where} tiene que ser {{"insert": índice}} o {{"delete": índice}}.',
-    '{where} must be an object with some of name, time, consolidation, dynamic.':
-        '{where} tiene que ser un objeto con alguno de name, time, consolidation, dynamic.',
+    '{where} must be an object with some of name, time, consolidation, dynamic, initial_excess.':
+        '{where} tiene que ser un objeto con alguno de name, time, consolidation, dynamic, initial_excess.',
     'stages_values has {given} entries, and the table has {count} stages: give one for each.':
         'stages_values tiene {given} entradas, y la tabla tiene {count} fases: da una por cada una.',
     'Give the id of a boundary; a list of them only for {ops}.':

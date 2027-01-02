@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from typing import Optional
 
+import numpy as np
+
 from ogr_core.api import InvalidArgument, unknown
 from ogr_core.api.coerce import coerce_value, points
 
@@ -236,3 +238,32 @@ def water_grid_delete(ws, project_id: Optional[str] = None) -> dict:
     handle, _m = edit(ws, project_id, say("fem.step.water_grid_delete"),
                       lambda m: ed.set_water_grid(m, delete=True))
     return {"project_id": handle.id}
+
+
+@OPERATIONS.operation("consolidation_results", toolset="results")
+def consolidation_results(ws, project_id: Optional[str] = None,
+                          allow_invalid: bool = False) -> dict:
+    """The coupling to the pore water, stage by stage (spec 019; spec 041,
+    D7), of the stages that have it: how long it lasted (s; 0, an instant),
+    theta, how many elements were coupled, the largest excess at a node at its
+    end (kPa, its absolute value) and its degree of consolidation ``degree``,
+    U = 1 - (the integral of the excess over the coupled ground at its end) /
+    (that at the start of the stage ``since``, the first of the
+    consolidations in a row it belongs to). It is that of the dissipation,
+    not of the settlement; None for an instant, and where ``since`` starts
+    without excess. With excesses of both signs, or with loads that go in
+    along the way, it may leave 0 to 1."""
+    from .results import _results_of
+    _handle, opened, r, _views = _results_of(ws, project_id, allow_invalid)
+    out = []
+    for k in range(r.n_stages):
+        c = r.consolidation(k)
+        if c is None:
+            continue
+        nodes, _points = r.excess(k)
+        out.append({"stage": r.stage_info(k)["id"], "duration": c["duration"],
+                    "theta": c["theta"], "coupled": c["coupled"],
+                    "excess": float(np.nanmax(np.abs(nodes))) if len(nodes) else 0.0,
+                    "degree": c["degree"],
+                    "since": None if c["since"] is None else r.stage_info(c["since"])["id"]})
+    return {"state": opened.status, "units": {"duration": "s", "excess": "kPa"}, "stages": out}

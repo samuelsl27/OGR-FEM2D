@@ -282,7 +282,7 @@ class TestTheFile:
         back = ogr_file.from_dict(json.loads(text))
         assert back == m and ogr_file.dumps(back) == text
         d = json.loads(text)
-        assert d["format_version"] == 35 == ogr_file.FORMAT_VERSION
+        assert d["format_version"] == 36 == ogr_file.FORMAT_VERSION
         assert d["thermal"]["grids"][0]["method"] == "linear_by_elevation"
         assert d["joint_properties"][0]["insulation"] == "conductance"
 

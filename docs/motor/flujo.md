@@ -118,7 +118,10 @@ Celia, Bouloutas y Zarba (1990), que lleva la diferencia de θ explícita y cons
 de rezume conmuta en cada paso, como en el estacionario.
 
 **El almacenamiento** (D4): Ss = γw mv, con mv (1/kPa) del material y γw del modelo, en un único
-sitio (`model/flow.core_properties`). Por qué: la ec. 11 de T11 escribe el transitorio con
+sitio (`model/flow.core_properties`). **El mv se da o sale de la elasticidad** (spec 041, D5; `mv_source`):
+mv = (1 + ν)(1 − 2ν)/(E(1 − ν)) + n/Kw, es decir, 1/Eoed más la compresibilidad del agua si el material da Kw
+(`storage_mv`). En una dimensión, con la tensión total constante, el flujo es entonces la consolidación de Terzaghi
+(el caso 099). Se niega en una ley sin E y ν constantes y con E variable con la profundidad (`no_elastic_mv`). Por qué: la ec. 11 de T11 escribe el transitorio con
 m2w ρw g ∂h/∂t, y la consolidación de Terzaghi, ∂u/∂t = cv ∂²u/∂z² con cv = k/(mv γw), es la difusión
 de la altura con D = k/Ss en un suelo saturado (a cota fija ∂h/∂t = ∂u/∂t/γw): Ss = γw mv.
 
@@ -132,7 +135,9 @@ automáticos del núcleo (`time_steps` = 0, de 4 a 200 por fase) o un número fi
 paso, `step_iterations` (30, el del núcleo); la tolerancia y la relajación, las del estacionario.
 
 **El campo inicial** (D5): el estacionario de las condiciones de la primera fase (por defecto, el
-del núcleo) o una altura de presión uniforme P0 (h = y + P0 en todos los nudos).
+del núcleo), una altura de presión uniforme P0 (h = y + P0 en todos los nudos) o **la altura de un nivel freático** del
+modelo (spec 041, D18; `initial_surface`): h = y_nf(x) en cada nudo, hidrostática debajo del nivel y con su succión
+encima. Un nivel que no cubre la x de algún nudo se niega.
 
 **Lo que se dice de cada fase** (D13): su tiempo, la duración, los pasos y el `dt`, si convergió, el
 agua almacenada al final y su cambio en la fase (`stored_water` del núcleo con la masa concentrada) y
@@ -151,6 +156,11 @@ con ψ la altura de succión (m). **Sin valor por defecto**: el usuario da θs, 
 k(ψ) de van Genuchten, α, n y m son los suyos (uno solo); con otra, `wc_alpha` y `wc_n` propios (que el
 núcleo lee como `wc_alpha` y `vg_n`). El α por defecto del núcleo (0.036 1/m) está ajustado a dos
 transitorios publicados y no se usa (reglas 1 y 12). Sr = θ/θs y Se = (θ − θr)/(θs − θr).
+
+**Sin retención** (spec 041, D17) un material puede entrar en un transitorio mientras siga saturado: el agua de sus
+poros es constante, solo cuenta Ss, y se dice con el resultado. Si al empezar, o al final de una fase, un nudo suyo
+tiene succión (más que la tolerancia del flujo), el cálculo se niega y pide la retención. Dentro de la fase no se
+mira. Un χ la pide siempre, y una retención dada a medias se niega (θs sola vale: es el agua de los poros saturados).
 
 ## La succión en el análisis (spec 018, D8, D9)
 

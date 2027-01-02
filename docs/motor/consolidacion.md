@@ -50,6 +50,8 @@ solver lo dice.
 | Qué | Cómo |
 |---|---|
 | Duración | `Stage.duration`: 0, un instante; más, una consolidación. Los escalones de la fase son sus pasos de tiempo (iguales, factores como fracciones del tiempo o automáticos); una partición parte el paso |
+| Exceso inicial | `Stage.initial_excess` (spec 041, D6): una presión uniforme que se suma al exceso con que empieza una fase que dura. Es parte del estado, como las tensiones: con la carga q = p₀ en la misma fase, está en equilibrio desde el principio y da lo mismo que tras el instante no drenado. Lo que no esté en equilibrio entra a lo largo de la fase, como las cargas |
+| La presión de la fase cambia | S ∂pₛ/∂t (spec 041, D8): la continuidad es de la presión total (Z&T ec. 19.77), y con agua compresible la que gana o pierde pₛ de una fase a otra almacena agua, ∫Np S (pₛ,ₖ − pₛ,ₖ₋₁) dV, lineal en el tiempo de la fase (`_stored_by_stage`). Con agua incompresible no hay término y los bits son los de antes |
 | Cargas | Totales al final de la fase y lineales en el tiempo dentro de ella (spec 001, D2): una rampa es una fase que dura |
 | Elementos acoplados | En una fase que dura, los activos de un material poroso (`Material.permeability`) o no drenado; en un instante, los de un material no drenado (`Material.undrained`). Los demás no tienen exceso propio |
 | Grados de presión | Uno por esquina de un elemento acoplado (la raíz de las copias de una junta no instalada), después de los de los bulones |
@@ -72,6 +74,11 @@ de un nudo intermedio y de un punto sale de las esquinas de su parte. El caso 09
 `excess_points` (por punto), `coupled`, `duration` y `theta`. Con exceso, `pore_pressures` es la
 presión **total** (la de la fase más el exceso), y las tensiones totales salen de ella.
 
+**El grado de consolidación** (spec 041, D7), U = 1 − ∫pₑ(t) dV/∫pₑ(t₀) dV, por disipación: `excess_volume` da la
+integral al principio y al final de cada fase, y `Results.consolidation` la U. t₀ es el comienzo de la primera
+consolidación de la serie; una fase que no es de consolidación la corta. No hay U en un instante ni sin exceso al
+empezar. En una dimensión coincide con la de los asientos.
+
 ## Las identidades de la suite
 
 | Qué | Dónde |
@@ -81,6 +88,8 @@ presión **total** (la de la fase más el exceso), y las tensiones totales salen
 | Terzaghi: el error baja al refinar malla y paso | `TestTerzaghi` |
 | El largo plazo = el drenado; k = 0 = el instante; el exceso congelado; el drenaje al empezar | `TestTheLimits` |
 | Rust = la referencia | `TestRustIsTheReference` |
+| S ∂pₛ/∂t: sellada la columna, la presión total no cambia (pₑ = −Δ); drenada, la serie de Terzaghi integrada; con agua incompresible, los mismos bits | `test_consolidation_v0210.py` |
+| El exceso inicial = el estado tras el instante; la U de una columna = la de Terzaghi | `test_consolidation_v0210.py` |
 | Regla 7: θ, 1/M, k, la duración, los nudos drenantes, el no drenado; la tangente exacta (una iteración por escalón elástico) | `TestRuleSeven` |
 
 ## Los casos

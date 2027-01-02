@@ -110,7 +110,7 @@ TOPICS = (
            'Mandel (1953)',),
           (
            'The water is incompressible (1/M = 0) unless its bulk modulus is given; the times are those of Analysis > Stages.',),
-          ('048', '049', '050', '051')),
+          ('048', '049', '050', '051', '099')),
     Topic('supports', 'Supports: liners, bolts, interfaces, piles and infinite boundaries',
           (
            'Liners are beams on the boundaries, elastic or plastic, with hinges; geosynthetics carry only tension. Bolts are end-anchored, fully bonded, with a shear interface, or tiebacks, and their bars cross the elements. A structural interface is a liner with its contact with the ground; a pile has its shaft and its tip. Infinite boundaries take the far field without a far model.',),

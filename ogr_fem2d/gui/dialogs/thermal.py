@@ -20,7 +20,8 @@ the menu Thermal.
   clicks put it (a segment or a vertex), as the restraints.
 * **Thermal Conditions**: every condition with its value and whether it
   acts in the stage shown; a change is ONE ``thermal_condition_set`` from
-  that stage on (or in it only); a row is deleted with
+  that stage on (or in it only), with the value at the end of the span of a
+  temperature (spec 041, D9); a row is deleted with
   ``thermal_condition_delete``.
 * **Heat Transfer Sections**: the sections drawn, deleted with
   ``heat_section_delete``.
@@ -103,7 +104,10 @@ CONSTANTS = (("water_density", "Density of water ρ_w (kg/m³)"),
 CURVES = (("linear", "Linear between the liquidus and the solidus"),
           ("exponential", "Exponential (McKenzie et al. 2007)"),
           ("table", "A table of the unfrozen fraction"),
-          ("anderson_tice", "Anderson and Tice, of the specific surface (Côté and Konrad 2005)"))
+          ("anderson_tice", "Anderson and Tice, of the specific surface (Côté and Konrad 2005)"),
+          ("retention", "From the retention of its hydraulic property (Dall'Amico et al. 2011)"))
+#: where its water content comes from (spec 041, D10)
+CONTENTS = ((md.CONTENT_GIVEN, "Given"), (md.CONTENT_FLOW, "That of the flow of the stage"))
 CAPACITIES = (("constant", "The heat capacity ρc above, frozen or not"),
               ("components", "By components: solids, water and ice (TM 5-852-6)"))
 LAWS = (("", "The conductivity above (constant or its table)"),
@@ -320,14 +324,19 @@ class ThermalPropertyDialog(Unapplied, QDialog):
         self.boxes = {}
         self.combos = {}
         for key, items in (("curve", CURVES), ("capacity", CAPACITIES), ("law", LAWS),
-                           ("texture", TEXTURES), ("dry", DRY)):
+                           ("texture", TEXTURES), ("dry", DRY), ("content_source", CONTENTS)):
             combo = QComboBox()
             for value, label in items:
                 combo.addItem(tr(label), value)
             self.combos[key] = combo
         for key, label in WATER_NUMBERS:
             self.boxes[key] = KeptEdit()
-        rows = (("porosity", None), ("content", None), ("dry_density", None),
+        self.combos["content_source"].setToolTip(tr(
+            "With that of the flow, each element takes the water content its retention gives at "
+            "the pressure of the flow of the stage (of a transient flow, at its end): the "
+            "material needs its retention (Hydraulic Properties), and every stage its flow."))
+        rows = (("porosity", None), ("content_source", "Water content"), ("content", None),
+                ("dry_density", None),
                 ("curve", "Curve of the unfrozen fraction"), ("liquidus", None),
                 ("solidus", None), ("width", None), ("surface", None), ("residual", None),
                 ("table", "Unfrozen fraction with the temperature"),
@@ -426,9 +435,11 @@ class ThermalPropertyDialog(Unapplied, QDialog):
         """Only the boxes of the curve, the capacity and the law chosen (rule 7)."""
         curve, capacity, law = (self.combos[k].currentData() for k in
                                 ("curve", "capacity", "law"))
-        shown = {"solidus": curve == "linear", "width": curve == "exponential",
+        own = curve in ("anderson_tice", "retention")     # the liquidus is of the curve
+        shown = {"content": self.combos["content_source"].currentData() == md.CONTENT_GIVEN,
+                 "solidus": curve == "linear", "width": curve == "exponential",
                  "table": curve == "table", "surface": curve == "anderson_tice",
-                 "liquidus": curve != "anderson_tice", "residual": curve != "anderson_tice",
+                 "liquidus": not own, "residual": not own,
                  "solid_heat": capacity == "components",
                  "solid_conductivity": bool(law), "quartz": bool(law),
                  "texture": law == "johansen",
@@ -510,6 +521,13 @@ class ThermalConditionDialog(QDialog):
         form.addRow(tr("Kind"), self.kind)
         self.value = KeptEdit(0.0, needed=True)
         form.addRow(tr("Value"), self.value)
+        # spec 041 (D9): a temperature that varies along the segments
+        self.end_value = KeptEdit()
+        self.end_value.setToolTip(tr(
+            "Between the value, at the start of each segment clicked, and this one, at its end, "
+            "the temperature is linear along it. Its start and its end are those of the boundary "
+            "as it was drawn. Empty: the same value all along."))
+        form.addRow(tr("Value at the end of the segment (empty: the same)"), self.end_value)
         self.h = KeptEdit(0.0, needed=True)
         form.addRow(tr("Coefficient h (W/m²/°C)"), self.h)
         self.function = QComboBox()
@@ -555,6 +573,7 @@ class ThermalConditionDialog(QDialog):
         self.h_function.setEnabled(exchange)
         for w in (self.n_freezing, self.n_thawing):
             w.setEnabled(kind == md.THERMAL_TEMPERATURE)
+        self.end_value.setEnabled(kind == md.THERMAL_TEMPERATURE)
         for w in (self.maximum, self.difference):
             w.setEnabled(kind == md.THERMAL_THERMOSYPHON)
         surface = kind == md.THERMAL_SURFACE
@@ -576,6 +595,9 @@ class ThermalConditionDialog(QDialog):
             nf, nt = float(self.n_freezing.text()), float(self.n_thawing.text())
             if (nf, nt) != (1.0, 1.0):
                 out.update(n_freezing=nf, n_thawing=nt)
+            end = self.end_value.read()
+            if end is not None and end != out["value"]:
+                out["end_value"] = end
         if kind == md.THERMAL_THERMOSYPHON:
             out.update(maximum=float(self.maximum.text()),
                        difference=float(self.difference.text()))
@@ -600,6 +622,7 @@ class ThermalConditionDialog(QDialog):
 class ThermalConditionsDialog(RowsDeleted, QDialog):
     """``apply(op, kwargs)`` does ``thermal_condition_set`` or
     ``thermal_condition_delete``; the refusal's text, or None."""
+    KIND, WHERE, VALUE, ACTS, END = range(5)
 
     def __init__(self, m: md.Model, stage: int, apply: Callable[[str, dict], Optional[str]],
                  parent=None):
@@ -609,8 +632,9 @@ class ThermalConditionsDialog(RowsDeleted, QDialog):
         lay = QVBoxLayout(self)
         lay.addWidget(_note(tr("In the stage %s: a change acts from it on, or in it only.")
                             % m.stages[stage].id))
-        self.table = QTableWidget(len(m.thermal_conditions), 4)
-        self.table.setHorizontalHeaderLabels([tr("Kind"), tr("Where"), tr("Value"), tr("Acts")])
+        self.table = QTableWidget(len(m.thermal_conditions), 5)
+        self.table.setHorizontalHeaderLabels([tr("Kind"), tr("Where"), tr("Value"), tr("Acts"),
+                                              tr("Value at the end")])
         names = dict(KINDS)
         for k, c in enumerate(m.thermal_conditions):
             where = (f"{c.span.boundary} {c.span.start}-{c.span.end}" if c.span is not None
@@ -620,8 +644,19 @@ class ThermalConditionsDialog(RowsDeleted, QDialog):
             self.table.setItem(k, 2, QTableWidgetItem(_text(c.values[stage])))
             box = QTableWidgetItem()
             box.setCheckState(_checked(c.active[stage]))
-            self.table.setItem(k, 3, box)
-        numbers_in(self.table, 2, needed=(2,))
+            self.table.setItem(k, self.ACTS, box)
+            # spec 041 (D9): only a temperature on a span has another value at its end
+            if c.kind == md.THERMAL_TEMPERATURE and c.span is not None:
+                self.table.setItem(k, self.END, QTableWidgetItem(
+                    _text(c.end_values[stage]) if c.end_values
+                    and c.end_values[stage] != c.values[stage] else ""))
+            else:
+                self.table.setItem(k, self.END, fixed_item(""))
+        self.table.horizontalHeaderItem(self.END).setToolTip(tr(
+            "Of a temperature on a segment: linear along it from its value, at its start. "
+            "Empty: the same value all along."))
+        self.table.horizontalHeader().moveSection(self.END, self.ACTS)     # by its value
+        numbers_in(self.table, self.VALUE, self.END, needed=(self.VALUE,))
         lay.addWidget(self.table)
         self.only = QCheckBox(tr("In this stage only"))
         lay.addWidget(self.only)
@@ -643,9 +678,11 @@ class ThermalConditionsDialog(RowsDeleted, QDialog):
         for k, c in enumerate(m.thermal_conditions):
             if self.table.isRowHidden(k):
                 continue
-            on = self.table.item(k, 3).checkState() == _checked(True)
-            value = float(self.table.item(k, 2).text())
-            if on == c.active[k0] and value == c.values[k0]:
+            on = self.table.item(k, self.ACTS).checkState() == _checked(True)
+            value = float(self.table.item(k, self.VALUE).text())
+            typed = self.table.item(k, self.END).text().strip()
+            end, had = float(typed) if typed else value, c.end_values or c.values
+            if (on, value, end) == (c.active[k0], c.values[k0], had[k0]):
                 continue
             active = [a if not (k0 <= i < last) else on for i, a in enumerate(c.active)]
             values = {ids[i]: value for i in range(k0, last)}
@@ -655,6 +692,10 @@ class ThermalConditionsDialog(RowsDeleted, QDialog):
             args = dict(condition=k, kind=c.kind, values=values, function=c.function,
                         name=c.name, active_stages=[i for i, a in zip(ids, active) if a],
                         **where)
+            if c.end_values or end != value:
+                ends = [end if k0 <= i < last else v for i, v in enumerate(had)]
+                now = [value if k0 <= i < last else v for i, v in enumerate(c.values)]
+                args["end_values"] = dict(zip(ids, ends)) if ends != now else {}
             out.append(args)
         return out
 

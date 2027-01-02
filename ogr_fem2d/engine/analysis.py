@@ -341,6 +341,10 @@ class StageOutcome:
     coupled: tuple[bool, ...] = ()
     duration: float = 0.0
     theta: float = 1.0
+    #: the integral of the excess over the coupled elements when the stage
+    #: starts (with the excess it adds) and when it ends (spec 041, D7):
+    #: pressure x volume, per unit thickness, or of the ring
+    excess_volume: tuple[float, float] | None = None
     #: the dynamics of the stage (spec 028, D20), None in a static one
     dynamic: dn.DynamicOutcome | None = None
     #: the points that ended the stage at the Mohr-Coulomb apex with psi = 0
@@ -486,7 +490,7 @@ def stage_load(m: EngineModel, i: int) -> np.ndarray:
                 add(part_nodes, forces)
             continue
         add(nodes, loads.edge_forces([m.nodes[n] for n in nodes], q.start, q.end,
-                                     q.normal, axi))
+                                     q.normal, axi, q.water))
     if m.beams:
         f[:2 * len(m.nodes) + m.n_rotations] += beam_load(m, i)
     base = 2 * len(m.nodes) + m.n_rotations
@@ -840,6 +844,8 @@ def _cut_edge_forces(m: EngineModel, q, axi: bool) -> list:
             for xi, eta in tri:
                 if gap(xi, eta) <= 1e-9:
                     breaks.add(min(1.0, max(0.0, param(xi, eta))))
+    if q.water is not None:
+        breaks.update(loads.water_breaks(xy, q.water[1]))       # spec 041, D2
     breaks = sorted(breaks)
     inward = ((0.0, 1e-7), (-1e-7, -1e-7), (1e-7, 0.0))[q.side]
     out = []
@@ -850,25 +856,8 @@ def _cut_edge_forces(m: EngineModel, q, axi: bool) -> list:
         local = (1.0 - mid[0] - mid[1] - inward[0] - inward[1], mid[0] + inward[0],
                  mid[1] + inward[1])
         part = _part_at(m, e, local)
-        f = [[0.0, 0.0] for _a in side]
-        for x_g, w in loads.GAUSS_LEGENDRE_10:
-            s, ws = s0 + 0.5 * (1.0 + x_g) * (s1 - s0), 0.5 * w * (s1 - s0)
-            shp, dshp = loads.side_functions(len(side), s)
-            x = sum(shp[a] * xy[a][0] for a in range(len(side)))
-            dx = sum(dshp[a] * xy[a][0] for a in range(len(side)))
-            dy = sum(dshp[a] * xy[a][1] for a in range(len(side)))
-            t1 = (1.0 - s) * q.start[0] + s * q.end[0]
-            t2 = (1.0 - s) * q.start[1] + s * q.end[1]
-            if q.normal:
-                fx, fy = t1 * dy + t2 * dx, -t1 * dx + t2 * dy
-            else:
-                length = math.hypot(dx, dy)
-                fx, fy = t1 * length, t2 * length
-            factor = ws * (2.0 * math.pi * x if axi else 1.0)
-            for a in range(len(side)):
-                f[a][0] += factor * shp[a] * fx
-                f[a][1] += factor * shp[a] * fy
-        out.append(([part[a] for a in side], [(a, b) for a, b in f]))
+        out.append(([part[a] for a in side],
+                    loads.stretch_forces(xy, s0, s1, q.start, q.end, q.normal, axi, q.water)))
     return out
 
 
@@ -1253,7 +1242,25 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
         p_nodes = sorted({root.get(n, n) for e in on_coupled for nodes in _coupled_parts(m, e)
                           for n in nodes[:3]})
         p_base = n_translations + len(turning) + len(sliding)
+        if on_coupled and stage.initial_excess:
+            # the excess the stage starts from (spec 041, D6), before the drained
+            # nodes are brought to nought
+            near = {n for e in on_coupled for nodes in _coupled_parts(m, e) for n in nodes}
+            for n in near | {root.get(n, n) for n in near}:
+                excess_nodes[n] += stage.initial_excess
+            for e in on_coupled:
+                for g in m.points_of(e):
+                    excess_points[g] = (excess_points[g] or 0.0) + stage.initial_excess
         local_p = {n: p_base + k for k, n in enumerate(p_nodes)}
+        stored, excess_start = (), 0.0
+        if on_coupled:
+            if not all_points:
+                all_points.extend(model_points(m))
+            excess_start = _excess_volume(m, on_coupled, all_points, excess_points)
+            corner = {n: local_p[root.get(n, n)] for e in on_coupled
+                      for nodes in _coupled_parts(m, e) for n in nodes[:3]}
+            stored = _stored_by_stage(m, i, [e for e in on_coupled if was_active[e]],
+                                      all_points, corner)
         drained = {root.get(n, n) for n in stage.drained} & set(local_p)
         p_held = {local_p[n] for n in drained if excess_nodes[n] == 0.0}
         p_imposed = {local_p[n]: -float(excess_nodes[n]) for n in drained
@@ -1269,7 +1276,8 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                 tuple(_mobility(m.materials[mats[e]], m.water_unit_weight) for e in on_coupled),
                 tuple(float(m.materials[mats[e]].storage) for e in on_coupled),
                 float(stage.theta),
-                _coupled_cut(m, on_coupled, local, local_p, root) if m.cut_elements else None)
+                _coupled_cut(m, on_coupled, local, local_p, root) if m.cut_elements else None,
+                stored)
         coupling_start = [float(excess_nodes[n]) for n in p_nodes]
 
         imposed_total = {2 * d.node + d.component: d.value for d in stage.imposed}
@@ -1486,7 +1494,10 @@ def _stages(m: EngineModel, variant, progress, should_stop, first: int = 0,
                               for g, x in enumerate(at_points))
             return dict(pore_pressures=total, excess_nodes=tuple(float(x) for x in nodal),
                         excess_points=at_points, coupled=tuple(coupled),
-                        duration=float(stage.duration), theta=float(stage.theta))
+                        duration=float(stage.duration), theta=float(stage.theta),
+                        excess_volume=(None if not on_coupled else (
+                            excess_start, _excess_volume(m, on_coupled, all_points,
+                                                         excess_points))))
 
         def unsolved() -> StageOutcome:
             """The stage changes nothing: the state stays; its reactions
@@ -1820,6 +1831,45 @@ def _coupled_cut(m: EngineModel, on_coupled, local, local_p, root) -> tuple:
              tuple((tuple(q.local), q.weight) for q in c.points if tuple(q.nodes) == tuple(nodes)))
             for nodes, _triangles in c.parts))
     return tuple(out)
+
+
+def _excess_volume(m: EngineModel, on_coupled, points, excess) -> float:
+    """int p dV of the excess over the coupled elements (spec 041, D7), by the
+    rule of the element (exact for a linear p with straight sides)."""
+    return float(sum(points[g].weight * (excess[g] or 0.0)
+                     for e in on_coupled for g in m.points_of(e)))
+
+
+def _stored_by_stage(m: EngineModel, i: int, elements, points, local_p) -> tuple:
+    """``SystemCoupling.stored`` (spec 041, D8): per pressure dof, int N_p S
+    (p_s,i - p_s,i-1) dV over the coupled ``elements`` that were in the stage
+    before, p_s the pressures of the stages at their points. Nothing in the
+    first stage (its pressure is that of the initial state), with S = 0 or
+    with the same pressures."""
+    if i == 0 or not elements:
+        return ()
+    now, old = m.stages[i].pore_pressures, m.stages[i - 1].pore_pressures
+    if now == old:
+        return ()
+    mats = material_of(m, i)
+    rule = m.rule
+    out: dict[int, float] = {}
+    for e in elements:
+        storage = float(m.materials[mats[e]].storage)
+        if storage == 0.0:
+            continue
+        cut = m.cut(e)
+        for k, g in enumerate(m.points_of(e)):
+            change = (0.0 if now is None or now[g] is None else float(now[g])) - (
+                0.0 if old is None or old[g] is None else float(old[g]))
+            if change == 0.0:
+                continue
+            local, nodes = ((rule.points[k][0], m.elements[e]) if cut is None
+                            else (cut.points[k].local, cut.points[k].nodes))
+            for lv, n in zip(local, nodes[:3]):
+                d = local_p[n]
+                out[d] = out.get(d, 0.0) + points[g].weight * storage * change * lv
+    return tuple(sorted(out.items()))
 
 
 def _mobility(material, water_unit_weight: float) -> tuple[float, float, float]:

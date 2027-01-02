@@ -58,11 +58,23 @@ materials of the stage, from the head at the end of the stage before: one
 core stage of span t(k) - t(k-1), with ``initial_head`` that head. The first
 stage starts from the steady flow of its own conditions (the core's, when
 ``initial`` is ``steady``: with time 0 the stage IS that steady flow) or
-from a uniform pressure head P0 (h = y + P0 at every node). The active
-elements of the flow are the same in every stage (a domain that changes in
-time is for a later spec). Every material of the flow needs its retention
-(D3) and its mv (D4): **Ss = gamma_w mv here, the one place** (with
-``core_properties``). The time steps of a stage are the core's automatic
+from a uniform pressure head P0 (h = y + P0 at every node), or from a water
+table of the model (spec 041, D18: h = its height over every node, p
+hydrostatic under it and suction over it; it must cover the flow). The
+active elements of the flow are the same in every stage (a domain that
+changes in time is for a later spec). Every material of the flow needs its
+mv (D4): **Ss = gamma_w mv here, the one place** (``storage_mv`` and
+``core_properties``). It is given, or that of its elasticity (spec 041, D5):
+
+    mv = 1/E_oed + n/K_w,   E_oed = E (1 - nu) / ((1 + nu)(1 - 2 nu))
+
+(Zienkiewicz and Taylor 2000, Eqs. 19.69 and 19.77, the grains
+incompressible, for a soil that only strains upwards: Terzaghi's), the
+constant elasticity of the law; a law whose stiffness changes with the
+stress, or an E that changes with depth, is refused. And it needs its
+retention (D3) where it may lose its saturation: a material without one
+stays saturated (spec 041, D17), its stored water the elastic one alone; a
+stage that leaves suction at a node of it is refused. The time steps of a stage are the core's automatic
 number (``time_steps`` 0) or the model's; the Picard passes of a step,
 ``step_iterations``; the tolerance and the relaxation, the steady ones.
 
@@ -93,6 +105,7 @@ from ogr_core.hydraulic import HydraulicProperties, PermeabilityModel
 from ..engine.model import Problem
 from . import conditions as cnd
 from . import model as md
+from .cracks import y_on
 
 #: a model's function k(psi) -> the core's
 K_PSI = {"constant": PermeabilityModel.CONSTANT, "brooks_corey": PermeabilityModel.BROOKS_COREY,
@@ -118,12 +131,49 @@ def uses_flow(m: md.Model) -> bool:
     return any(x.pore_pressure == md.PORE_FEM for x in m.materials)
 
 
-def core_properties(h: md.Hydraulic, gamma_w: float | None = None) -> HydraulicProperties:
+#: the laws with one elastic stiffness, whatever the stress: those an mv can
+#: come from (spec 041, D5)
+STORAGE_LAWS = (md.ELASTIC_LAW, md.MOHR_COULOMB, md.DRUCKER_PRAGER, md.HOEK_BROWN,
+                md.POWER_CURVE)
+
+
+def no_elastic_mv(mat: md.Material) -> str | None:
+    """Why the mv of a material cannot come from its elasticity (spec 041,
+    D5), or None when it can."""
+    if mat.law not in STORAGE_LAWS:
+        return (f"its law {mat.law!r} has no stiffness of its own that the stress does not "
+                "change: give its mv")
+    if any(v.parameter == "E" for v in mat.variations):
+        return "its E changes with depth, and the flow takes one mv per material: give it"
+    if mat.E is None or mat.nu is None:
+        return "it has no E and nu"
+    return None
+
+
+def storage_mv(mat: md.Material) -> float | None:
+    """The mv (1/kPa) of a material for the storage of a transient: the one
+    given, or that of its elasticity, 1/E_oed + n/K_w (the module's notes;
+    spec 041, D5). None: not given, or it cannot be had."""
+    h = mat.hydraulic
+    if h is None or h.mv_source != md.MV_ELASTICITY:
+        return None if h is None else h.mv
+    if no_elastic_mv(mat) is not None:
+        return None
+    E, nu = float(mat.E), float(mat.nu)
+    water = float(mat.porosity) / float(mat.fluid_bulk) if mat.fluid_bulk is not None else 0.0
+    return (1.0 + nu) * (1.0 - 2.0 * nu) / (E * (1.0 - nu)) + water
+
+
+def core_properties(h: md.Hydraulic, gamma_w: float | None = None, mv: float | None = None
+                    ) -> HydraulicProperties:
     """The core's hydraulic properties of a model's (spec 017, D4, D8):
     with the retention where given (spec 018, D3: theta_s, theta_r, and the
     alpha and n of its own when the function k(psi) is not van Genuchten's,
     which the core reads as ``wc_alpha`` and ``vg_n``) and, with
-    ``gamma_w``, the specific storage gamma_w mv (D4)."""
+    ``gamma_w``, the specific storage gamma_w mv (D4), ``mv`` that of
+    ``storage_mv`` or, without it, the one given. Without a retention, and
+    with ``gamma_w``, the water of its pores is constant (spec 041, D17:
+    theta_r = theta_s), and only the elastic storage is left."""
     values = dict(k2_k1=float(h.k2_k1), k1_angle_deg=float(h.angle), model=K_PSI[h.model],
                   kr_min=float(h.kr_min))
     if h.ks is not None:
@@ -147,8 +197,13 @@ def core_properties(h: md.Hydraulic, gamma_w: float | None = None) -> HydraulicP
             values["wc_alpha"] = float(h.wc_alpha)
         if h.wc_n is not None:
             values["vg_n"] = float(h.wc_n)
-    if h.mv is not None and gamma_w is not None:
-        values["specific_storage"] = float(gamma_w) * float(h.mv)
+    if gamma_w is not None:
+        mv = h.mv if mv is None else mv
+        if mv is not None:
+            values["specific_storage"] = float(gamma_w) * float(mv)
+        if not h.has_retention():
+            content = 0.0 if h.wc_sat is None else float(h.wc_sat)
+            values["wc_sat"] = values["wc_res"] = content
     return HydraulicProperties(**values)
 
 
@@ -401,7 +456,8 @@ def _properties(m: md.Model) -> dict:
     """The core's hydraulic properties of every material that has one,
     with its storage (spec 018, D4)."""
     gamma_w = float(m.water.gamma_w)
-    return {mat.id: core_properties(mat.hydraulic, gamma_w) for mat in m.materials
+    return {mat.id: core_properties(mat.hydraulic, gamma_w, storage_mv(mat))
+            for mat in m.materials
             if mat.hydraulic is not None}
 
 
@@ -425,8 +481,10 @@ def solve(m: md.Model, fm: FlowMesh, sc: StageConditions) -> SeepageResult:
 def _refuse_materials(m: md.Model, stage, active, mats, transient: bool) -> None:
     """ModelError when an active material of the flow of a stage lacks what
     the flow needs: its hydraulic property (spec 017, D8), and in a
-    transient its retention and mv (spec 018, D3, D4); with a chi, its
-    retention in any flow (D8)."""
+    transient its mv (spec 018, D4), or the elasticity it comes from (spec
+    041, D5); with a chi, its retention in any flow (D8). The retention of
+    the others is asked where a stage leaves suction (``_refuse_suction``),
+    but one given in part is refused here: it would do nothing, unsaid."""
     problems = []
     for mid in sorted({m.materials[i].id for on, i in zip(active, mats) if on}):
         mat = m.material(mid)
@@ -437,17 +495,70 @@ def _refuse_materials(m: md.Model, stage, active, mats, transient: bool) -> None
                                     f"is in the flow of stage {stage.id!r} and gives no "
                                     "hydraulic property (spec 017, D8)"))
             continue
-        if (transient or mat.chi != "none") and not h.has_retention():
-            why = "a transient flow" if transient else f"its chi {mat.chi!r}"
+        if mat.chi != "none" and not h.has_retention():
             problems.append(Problem("hydraulic", f"material {mid!r}",
-                                    f"needs its retention for {why} (no default, spec 018, D3): "
-                                    f"{', '.join(h.missing_retention())} not given"))
-        if transient and h.mv is None:
+                                    f"needs its retention for its chi {mat.chi!r} (no default, "
+                                    f"spec 018, D3): {', '.join(h.missing_retention())} not "
+                                    "given"))
+        elif transient and h.part_of_retention():
+            problems.append(Problem("hydraulic", f"material {mid!r}",
+                                    "gives its retention in part, and a transient flow would "
+                                    f"not use it: {', '.join(h.missing_retention())} not given "
+                                    "(all of it, or none; spec 041, D17)"))
+        if transient and h.mv_source == md.MV_ELASTICITY:
+            why = no_elastic_mv(mat)
+            if why is not None:
+                problems.append(Problem("hydraulic", f"material {mid!r}",
+                                        f"takes its mv from its elasticity, and {why} (spec "
+                                        "041, D5)"))
+        elif transient and h.mv is None:
             problems.append(Problem("hydraulic", f"material {mid!r}",
                                     "needs its mv for a transient flow (no default, spec 018, "
                                     "D4)"))
     if problems:
         raise md.ModelError(problems)
+
+
+def _refuse_suction(m: md.Model, stage, fm: FlowMesh, head, when: str) -> None:
+    """ModelError when a material without its retention has suction at a
+    node (spec 041, D17): its pores would empty, and how is what is not
+    given. Within the tolerance of the heads it is none."""
+    hair = float(m.flow.tolerance)
+    worst: dict[str, tuple[float, int]] = {}
+    for e in fm.core.elements:
+        if m.material(e.material_id).hydraulic.has_retention():
+            continue
+        for n in e.nodes:
+            p = head[n] - fm.core.nodes[n].y
+            if p < -hair and p < worst.get(e.material_id, (0.0, 0))[0]:
+                worst[e.material_id] = (p, n)
+    if worst:
+        raise md.ModelError([Problem(
+            "hydraulic", f"material {mid!r}",
+            f"has suction {when} of stage {stage.id!r} (a pressure head of {p:.6g} m at "
+            f"({fm.core.nodes[n].x:.6g}, {fm.core.nodes[n].y:.6g})) and no retention: a transient "
+            "flow that empties its pores needs "
+            f"{', '.join(m.material(mid).hydraulic.missing_retention())} (spec 041, D17)")
+            for mid, (p, n) in sorted(worst.items())])
+
+
+def _initial_head(m: md.Model, stage, fm: FlowMesh) -> list[float]:
+    """The head the transient starts from, not the steady one (spec 018, D5;
+    spec 041, D18). ModelError where the water table does not cover the
+    flow."""
+    f = m.flow
+    if f.initial != "water_table":
+        p0 = float(f.initial_pressure_head)
+        return [n.y + p0 for n in fm.core.nodes]
+    line = m.water_surface(f.initial_surface).vertices
+    head = [y_on(line, n.x) for n in fm.core.nodes]
+    out = [n.x for n, h in zip(fm.core.nodes, head) if h is None]
+    if out:
+        raise md.ModelError([Problem(
+            "flow", f"stage {stage.id!r}",
+            f"the water table {f.initial_surface!r} the transient starts from does not cover "
+            f"x = {out[0]:.6g}: draw it over the whole flow (spec 041, D18)")])
+    return [float(h) for h in head]
 
 
 def _transient_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
@@ -469,7 +580,7 @@ def _transient_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
                                      f"flow must grow strictly: {times} (spec 018, D2)")])
     if times[0] == 0.0 and f.initial != "steady":
         raise md.ModelError([Problem("flow", f"stage {first.id!r}",
-                                     "has no time to evolve from the pressure head imposed: "
+                                     "has no time to evolve from the head imposed: "
                                      "a stage of time 0 is the steady flow of its conditions "
                                      "(spec 018, D2, D5)")])
     actives = [tuple(ctx.active_elements(k)) for k in range(len(m.stages))]
@@ -498,8 +609,7 @@ def _transient_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
             results = solver.solve_transient([TransientStage(time=span, bcs=bcs)])
         else:
             if head is None:
-                p0 = float(f.initial_pressure_head)
-                head = [n.y + p0 for n in fm.core.nodes]
+                head = _initial_head(m, stage, fm)
             results = solver.solve_transient([TransientStage(time=span, bcs=bcs)],
                                              initial_head=list(head))
         result = results[0]
@@ -509,6 +619,9 @@ def _transient_flows(ctx, materials_of_stage) -> dict[int, StageFlow]:
                                          f"the flow cannot be solved: {error}")])
         start = head if head is not None else (
             solver.initial_result.total_head if solver.initial_result is not None else None)
+        if k == 0 and start is not None:
+            _refuse_suction(m, stage, fm, start, "at the start")
+        _refuse_suction(m, stage, fm, result.total_head, "at the end")
         if span == 0.0 and solver.initial_result is not None:
             # the stage IS the steady flow (the core's): its result, with its
             # velocities and reactions, and the stage's notes
